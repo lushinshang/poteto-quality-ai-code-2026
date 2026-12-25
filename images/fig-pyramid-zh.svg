@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" role="img" aria-label="AI 程式碼品質防線：從最底層確定性環境約束到頂層人類判斷的倒信任金字塔" font-family="PingFang TC, Noto Sans TC, Microsoft JhengHei, sans-serif">
+  <title>AI 程式碼品質防線：確定性環境層越厚，人工審查壓力越小</title>
+  <desc>五層由下往上的品質防線架構圖：目錄與架構邊界、型別與 Lint 規則、自動化測試與 CI、形式化驗證（TLA+ 與 Lean）、最頂層才是文字提示與人工審查。</desc>
+  <defs>
+    <style>
+      /* 文字與色塊全程不動、不淡化；只有描邊亮線與圖示／角標的線寬會動 */
+      .pyd-tr { fill: none; stroke: #fbfaf7; stroke-width: 4; stroke-dasharray: 100 110; stroke-dashoffset: 311; animation-name: pyd-trace; animation-duration: 0.7s; animation-timing-function: cubic-bezier(.45,.1,.4,1); animation-fill-mode: both; }
+      .pyd-l5 > .pyd-tr { stroke: #b54712; }
+      .pyd-ly > g, .pyd-ly > path:nth-child(2) { animation-name: pyd-mark; animation-duration: 0.7s; animation-timing-function: ease-out; animation-fill-mode: both; }
+      .pyd-l1 > * { animation-delay: 0s; }
+      .pyd-l2 > * { animation-delay: 0.15s; }
+      .pyd-l3 > * { animation-delay: 0.3s; }
+      .pyd-l4 > * { animation-delay: 0.45s; }
+      .pyd-l5 > * { animation-delay: 0.6s; }
+      @keyframes pyd-trace { from { stroke-dashoffset: 311; } to { stroke-dashoffset: 109; } }
+      @keyframes pyd-mark { 35% { stroke-width: 4; } }
+      @media (prefers-reduced-motion: reduce) {
+        .pyd-ly > * { animation: none !important; }
+      }
+    </style>
+    <pattern id="pyd-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" fill="none" stroke="#e2e6ec" stroke-width="1"/>
+    </pattern>
+    <pattern id="pyd-grid5" width="100" height="100" patternUnits="userSpaceOnUse">
+      <path d="M100 0H0V100" fill="none" stroke="#d4d9e1" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- 圖紙、網格、圖框與刻度 -->
+  <rect width="1200" height="580" fill="#f6f5f0"/>
+  <rect x="20" y="20" width="1160" height="540" fill="#fbfaf7"/>
+  <rect x="20" y="112" width="1160" height="448" fill="url(#pyd-grid)"/>
+  <rect x="20" y="112" width="1160" height="448" fill="url(#pyd-grid5)"/>
+  <rect x="20" y="20" width="1160" height="540" fill="none" stroke="#1d4e78" stroke-width="1.4"/>
+  <g fill="none" stroke="#1d4e78">
+    <path d="M20 23.500H1180M20 556.500H1180" stroke-width="7" stroke-dasharray="1 9"/>
+    <path d="M20 26H1180M20 554H1180" stroke-width="12" stroke-dasharray="1.4 98.600"/>
+  </g>
+
+  <text x="60" y="66" font-size="26" font-weight="800" fill="#161d2b">把糾正變成機器擋板：五層品質防線示意</text>
+  <text x="60" y="98" font-size="18" fill="#163d5e">越往底層越確定、成本越低，讓頂層人工審查只留給高價值判斷</text>
+
+  <!-- 投影線：各層邊界落到底部尺寸標線 -->
+  <g fill="none" stroke="#2d6a9f" stroke-width="1" stroke-dasharray="4 4">
+    <path d="M380 196V532M820 196V532M290 272V532M910 272V532M200 348V532M1000 348V532M120 424V532M1080 424V532"/>
+  </g>
+
+  <!-- 往底層的深度軸 -->
+  <g fill="none" stroke="#1d4e78" stroke-width="1.5">
+    <path d="M84 132V418"/>
+    <path d="M76 132H92M78 208H90M78 284H90M78 360H90"/>
+    <path d="M78 408L84 420L90 408Z" fill="#1d4e78"/>
+  </g>
+
+  <g class="pyd-ly pyd-l5">
+    <rect x="380" y="132" width="440" height="64" fill="#fdf1ea" stroke="#b54712" stroke-width="2" stroke-dasharray="9 5"/>
+    <g fill="none" stroke="#b54712" stroke-width="2"><path d="M394 175L397 165L413 149L420 156L404 172ZM409 153L416 160M408 178H421"/></g>
+    <path class="pyd-tr" pathLength="100" d="M380 132H820V196H380Z"/>
+    <text x="600" y="171" text-anchor="middle" font-size="20" font-weight="700" fill="#161d2b">L5｜文字提示與人工審查（最薄）</text>
+    <path d="M820 164H837" stroke="#b54712" stroke-width="1.5"/><circle cx="837" cy="164" r="3" fill="#b54712"/>
+    <text x="850" y="170" font-size="18" fill="#b54712">易被忽略或遺忘</text>
+  </g>
+
+  <g class="pyd-ly pyd-l4">
+    <rect x="290" y="208" width="620" height="64" fill="#1d4e78"/>
+    <path d="M296 222V214H304M896 214H904V222M904 258V266H896M304 266H296V258" fill="none" stroke="#d4d9e1" stroke-width="1.5"/>
+    <g fill="none" stroke="#fbfaf7" stroke-width="2"><circle cx="336" cy="240" r="15" stroke-width="4" stroke-dasharray="2 2.712"/><circle cx="336" cy="240" r="11"/><path d="M331 240L335 244L342 236"/></g>
+    <path class="pyd-tr" pathLength="100" d="M296 214H904V266H296Z"/>
+    <text x="600" y="247" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">L4｜形式化驗證（TLA+ 併發／Lean 演算法）</text>
+    <path d="M910 240H927" stroke="#1d4e78" stroke-width="1.5"/><circle cx="927" cy="240" r="3" fill="#1d4e78"/>
+    <text x="940" y="246" font-size="18" fill="#1d4e78">數學證明關鍵不變量</text>
+  </g>
+
+  <g class="pyd-ly pyd-l3">
+    <rect x="200" y="284" width="800" height="64" fill="#2d6a9f"/>
+    <path d="M206 298V290H214M986 290H994V298M994 334V342H986M214 342H206V334" fill="none" stroke="#d4d9e1" stroke-width="1.5"/>
+    <g fill="none" stroke="#fbfaf7" stroke-width="2.200"><path d="M234 312A13 13 0 0 1 257 309M258 320A13 13 0 0 1 235 323"/><path d="M258 302V310H250M234 330V322H242"/></g>
+    <path class="pyd-tr" pathLength="100" d="M206 290H994V342H206Z"/>
+    <text x="600" y="323" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">L3｜自動化測試與雲端 CI 驗證迴圈</text>
+  </g>
+
+  <g class="pyd-ly pyd-l2">
+    <rect x="120" y="360" width="960" height="64" fill="#1e646e"/>
+    <path d="M126 374V366H134M1066 366H1074V374M1074 410V418H1066M134 418H126V410" fill="none" stroke="#d4d9e1" stroke-width="1.5"/>
+    <g fill="none" stroke="#fbfaf7" stroke-width="1.800"><rect x="152" y="378" width="28" height="28"/><path d="M161.300 378V406M170.700 378V406M152 387.300H180M152 396.700H180"/></g>
+    <path class="pyd-tr" pathLength="100" d="M126 366H1074V418H126Z"/>
+    <text x="600" y="399" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">L2｜型別系統與確定性 Lint（把糾正寫進錯誤訊息）</text>
+  </g>
+
+  <g class="pyd-ly pyd-l1">
+    <rect x="60" y="436" width="1080" height="76" fill="#161d2b"/>
+    <path d="M66 450V442H74M1126 442H1134V450M1134 498V506H1126M74 506H66V498" fill="none" stroke="#d4d9e1" stroke-width="1.5"/>
+    <g fill="none" stroke="#fbfaf7" stroke-width="2"><rect x="92" y="477" width="32" height="12"/><rect x="92" y="459" width="13" height="12"/><rect x="111" y="459" width="13" height="12"/></g>
+    <path class="pyd-tr" pathLength="100" d="M66 442H1134V506H66Z"/>
+    <text x="600" y="482" text-anchor="middle" font-size="21" font-weight="800" fill="#ffffff">L1｜目錄結構、檔名脈絡與架構邊界（最厚、最穩固）</text>
+  </g>
+
+  <!-- 底部尺寸標線 -->
+  <g fill="none" stroke="#1d4e78" stroke-width="1.3">
+    <path d="M60 532H1140M60 518V540M1140 518V540"/>
+    <path d="M56 536L64 528M116 536L124 528M196 536L204 528M286 536L294 528M376 536L384 528M816 536L824 528M906 536L914 528M996 536L1004 528M1076 536L1084 528M1136 536L1144 528" stroke-width="2"/>
+  </g>
+</svg>

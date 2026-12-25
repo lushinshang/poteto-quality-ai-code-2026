@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1080" role="img" aria-labelledby="hlm-title hlm-desc" font-family="'PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif">
+<title id="hlm-title">從犯錯到環境硬化：把重複糾正變成機器擋板</title>
+<desc id="hlm-desc">四步驟迴圈：Agent 犯錯、人類辨識、轉為環境約束、下次自動攔截，再由虛線回到第一步前的防線。</desc>
+<style>
+.hlm-draw{stroke-dasharray:1;stroke-dashoffset:0;animation:hlm-draw .5s ease-out 1 both}
+.hlm-fade{animation:hlm-fade .4s ease-out 1.2s 1 both}
+@keyframes hlm-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes hlm-fade{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.hlm-draw,.hlm-fade{animation:none!important}.hlm-draw{stroke-dasharray:none}}
+</style>
+<defs>
+<pattern id="hlm-grid" x="20" y="20" width="100" height="100" patternUnits="userSpaceOnUse">
+<path d="M20 0V100M40 0V100M60 0V100M80 0V100M0 20H100M0 40H100M0 60H100M0 80H100" fill="none" stroke="#e2e6ec" stroke-width="0.7"/>
+<path d="M0 0H100M0 0V100" fill="none" stroke="#d4d9e1" stroke-width="1"/>
+</pattern>
+</defs>
+<rect width="720" height="1080" fill="#f6f5f0"/>
+<rect x="20" y="20" width="680" height="1040" fill="#fbfaf7"/>
+<rect x="20" y="20" width="680" height="1040" fill="url(#hlm-grid)" stroke="#1d4e78" stroke-width="1.5"/>
+<g fill="none" stroke="#1d4e78">
+<path d="M20 17H700M20 1063H700M17 20V1060M703 20V1060" stroke-width="6" stroke-dasharray="1 19"/>
+<path d="M20 15H700M20 1065H700M15 20V1060M705 20V1060" stroke-width="10" stroke-dasharray="1 99"/>
+</g>
+<path d="M48 226H672" stroke="#1d4e78" stroke-width="1.5"/>
+<rect x="48" y="224" width="72" height="5" fill="#b54712"/>
+
+<!-- 卡片 -->
+<g fill="#fbfaf7" stroke="#d4d9e1" stroke-width="2">
+<rect x="48" y="248" width="552" height="132"/><rect x="48" y="424" width="552" height="132"/><rect x="48" y="600" width="552" height="132"/><rect x="48" y="776" width="552" height="132"/>
+</g>
+<g fill="none" stroke-width="2.5">
+<path class="hlm-draw" pathLength="1" d="M48 248H600V380H48Z" stroke="#b54712"/>
+<path class="hlm-draw" pathLength="1" d="M48 424H600V556H48Z" stroke="#1d4e78" style="animation-delay:.25s"/>
+<path class="hlm-draw" pathLength="1" d="M48 600H600V732H48Z" stroke="#1e646e" style="animation-delay:.5s"/>
+<path class="hlm-draw" pathLength="1" d="M48 776H600V908H48Z" stroke="#1e646e" style="animation-delay:.75s"/>
+</g>
+<g fill="none" stroke-width="5">
+<path d="M48 262V248H62M586 248H600V262M600 366V380H586M62 380H48V366" stroke="#b54712"/>
+<path d="M48 438V424H62M586 424H600V438M600 542V556H586M62 556H48V542" stroke="#1d4e78"/>
+<path d="M48 614V600H62M586 600H600V614M600 718V732H586M62 732H48V718" stroke="#1e646e"/>
+<path d="M48 790V776H62M586 776H600V790M600 894V908H586M62 908H48V894" stroke="#1e646e"/>
+</g>
+<path d="M176 266V362M176 442V538M176 618V714M176 794V890" stroke="#d4d9e1" stroke-width="1.5"/>
+
+<!-- 圖示 -->
+<g transform="translate(112 316)" stroke-width="2">
+<path d="M-45 -4H9V22H-45ZM-27 -4V22M-9 -4V22M27 -4H45V22H27Z" fill="#e2e6ec" stroke="#1d4e78"/>
+<path d="M9 -4H27M9 22H27" fill="none" stroke="#b54712" stroke-dasharray="3 3"/>
+<rect x="9" y="-28" width="18" height="18" fill="#fdf1ea" stroke="#b54712"/>
+<path d="M14 -23L22 -15M22 -23L14 -15" stroke="#b54712"/>
+</g>
+<g transform="translate(112 490)">
+<path d="M-44 -22H12V-13H-44ZM-44 -5H12V4H-44ZM-44 12H12V21H-44Z" fill="#e2e6ec" stroke="#1d4e78" stroke-width="1.6"/>
+<path d="M-10 -22H2V-13H-10ZM-10 -5H2V4H-10ZM-10 12H2V21H-10Z" fill="#b54712"/>
+<circle cx="4" cy="-1" r="20" fill="none" stroke="#1d4e78" stroke-width="3"/>
+<path d="M19 13L36 27" stroke="#1d4e78" stroke-width="5"/>
+</g>
+<g transform="translate(112 666)" fill="none">
+<path d="M-36 -27H-8L4 -15V27H-36Z" fill="#fbfaf7" stroke="#1d4e78" stroke-width="2"/>
+<path d="M-8 -27V-15H4M-28 -5H-5M-28 4H-10" stroke="#1d4e78" stroke-width="2"/>
+<rect x="-28" y="12" width="20" height="8" fill="#b54712"/>
+<path d="M22 -14L38 -8V6Q38 18 22 25Q6 18 6 6V-8Z" fill="#fbfaf7" stroke="#1e646e" stroke-width="2.5"/>
+<path d="M14 5L20 11L30 -1" stroke="#1e646e" stroke-width="2.5"/>
+</g>
+<g transform="translate(112 842)" fill="none">
+<path d="M-44 0H-10" stroke="#b54712" stroke-width="3"/>
+<path d="M2 0L-12 -8V8Z" fill="#b54712"/>
+<rect x="5" y="-27" width="12" height="54" fill="#1e646e"/>
+<path d="M17 -14L27 -24M17 -1L27 -11M17 12L27 2M17 25L27 15" stroke="#1e646e" stroke-width="2"/>
+<path d="M33 0H45" stroke="#1d4e78" stroke-width="2" stroke-dasharray="3 3"/>
+</g>
+
+<!-- 前進箭頭 -->
+<path d="M324 384V404M324 560V580M324 736V756" stroke="#d4d9e1" stroke-width="4"/>
+<g fill="none" stroke="#1d4e78" stroke-width="4">
+<path class="hlm-draw" pathLength="1" d="M324 384V404" style="animation-delay:.3s;animation-duration:.3s"/>
+<path class="hlm-draw" pathLength="1" d="M324 560V580" style="animation-delay:.55s;animation-duration:.3s"/>
+<path class="hlm-draw" pathLength="1" d="M324 736V756" style="animation-delay:.8s;animation-duration:.3s"/>
+</g>
+<path d="M324 420L313 402H335ZM324 596L313 578H335ZM324 772L313 754H335Z" fill="#1d4e78"/>
+
+<!-- 回流虛線與防線 -->
+<path class="hlm-fade" d="M604 842H654V314H638" fill="none" stroke="#1e646e" stroke-width="3" stroke-dasharray="9 7"/>
+<path d="M621 314L639 304V324Z" fill="#1e646e"/>
+<rect x="608" y="248" width="9" height="132" fill="#1e646e"/>
+
+<!-- 實例條 -->
+<rect x="48" y="944" width="624" height="92" fill="#fdf1ea" stroke="#d4d9e1" stroke-width="2"/>
+<path class="hlm-draw" pathLength="1" d="M48 944H672V1036H48Z" fill="none" stroke="#b54712" stroke-width="2.5" style="animation-delay:1.2s"/>
+<rect x="48" y="944" width="9" height="92" fill="#b54712"/>
+
+<text x="48" y="82" font-size="36" font-weight="700" fill="#161d2b">從犯錯到環境硬化：</text>
+<text x="48" y="128" font-size="36" font-weight="700" fill="#161d2b">把重複糾正變成機器擋板</text>
+<text x="48" y="172" font-size="25" fill="#163d5e">每次 Agent 踩坑，不再只貼進 AGENTS.md，</text>
+<text x="48" y="206" font-size="25" fill="#163d5e">而是收斂進環境約束</text>
+<text x="194" y="304" font-size="29" font-weight="700" fill="#b54712">01 Agent 犯錯</text>
+<text x="194" y="346" font-size="25" fill="#161d2b">在效能熱點配置記憶體</text>
+<text x="194" y="480" font-size="29" font-weight="700" fill="#163d5e">02 人類辨識</text>
+<text x="194" y="522" font-size="25" fill="#161d2b">找出重複出現的誤寫模式</text>
+<text x="194" y="656" font-size="29" font-weight="700" fill="#1e646e">03 轉為環境約束</text>
+<text x="194" y="698" font-size="25" fill="#161d2b">標記 .hot 副檔名與 Lint 規則</text>
+<text x="194" y="832" font-size="29" font-weight="700" fill="#1e646e">04 下次自動攔截</text>
+<text x="194" y="874" font-size="25" fill="#161d2b">錯誤訊息直接說清楚原因</text>
+<text x="76" y="982" font-size="25" font-weight="700" fill="#b54712">實例：.hot 檔名標記效能熱點</text>
+<text x="76" y="1018" font-size="25" font-weight="700" fill="#b54712">＋ Lint 規則禁止配置記憶體</text>
+</svg>

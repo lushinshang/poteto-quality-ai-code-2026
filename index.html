@@ -1,0 +1,1453 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f7b6c%27/%3E%3Cpath d=%27M12 46 26 30l8 8 18-22%27 stroke=%27white%27 stroke-width=%277%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<title>月發 3,000 個 PR 只是引子：Lauren Tan（Poteto）談高品質 AI 程式碼的環境硬化與形式化驗證</title>
+<meta name="description" content="深度解析 Syntax 訪談 Lauren Tan（@poteto）《Poteto&#x27;s secret to quality AI Code》：拆解環境硬化、型別與 Lint 約束、目錄脈絡、Dune 框架與形式化驗證。">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="月發 3,000 個 PR 只是引子：Lauren Tan（Poteto）談高品質 AI 程式碼的環境硬化與形式化驗證">
+<meta property="og:description" content="深度解析 Syntax 訪談 Lauren Tan（@poteto）《Poteto&#x27;s secret to quality AI Code》：拆解環境硬化、型別與 Lint 約束、目錄脈絡、Dune 框架與形式化驗證。">
+<meta property="og:image" content="https://lushinshang.github.io/poteto-quality-ai-code-2026/images/og-hero.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="從雜亂未驗證的程式碼碎片，經過型別約束、確定性 Lint 與形式化驗證三道關卡收斂成穩固架構的藍圖插畫">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="月發 3,000 個 PR 只是引子：Lauren Tan（Poteto）談高品質 AI 程式碼的環境硬化與形式化驗證">
+<meta name="twitter:description" content="深度解析 Syntax 訪談 Lauren Tan（@poteto）《Poteto&#x27;s secret to quality AI Code》：拆解環境硬化、型別與 Lint 約束、目錄脈絡、Dune 框架與形式化驗證。">
+<meta name="twitter:image" content="https://lushinshang.github.io/poteto-quality-ai-code-2026/images/og-hero.jpg">
+<meta property="og:url" content="https://lushinshang.github.io/poteto-quality-ai-code-2026/">
+<style>
+:root{
+  --bg:#f9f7f4; --surface:#fffdf9; --ink:#1a1a1a; --muted:#5f5b54; --line:#e4dfd6;
+  --accent:#0f7b6c; --accent-ink:#0b5c51; --note:#f0ebe1; --code:#ece6d8; --link:#1f5f99;
+  --card:#fff6e8; --card-line:#e8c99a; --shadow:0 6px 24px rgba(40,30,10,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1b1a18; --surface:#26241f; --ink:#ece8de; --muted:#aaa497; --line:#3a3730;
+    --accent:#4fc1ad; --accent-ink:#7fd6c6; --note:#2f2c25; --code:#33302a; --link:#8fbde8;
+    --card:#2d2820; --card-line:#5b4a30; --shadow:0 6px 24px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;
+  font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;padding:8px 14px;z-index:300}
+.skip:focus{left:8px;top:8px}
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc ul{list-style:none;margin:0 auto;padding:0 16px;max-width:1120px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;
+  white-space:nowrap;-webkit-overflow-scrolling:touch;min-height:52px;align-items:center}
+nav.toc ul::-webkit-scrollbar{display:none}
+nav.toc a{display:inline-block;padding:8px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;min-height:36px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--note);color:var(--ink)}
+a{color:var(--link);overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.page{max-width:1120px;margin:0 auto;padding:0 20px 80px}
+header.hero{padding:56px 0 8px;text-align:center}
+.eyebrow{margin:0 0 8px;color:var(--accent-ink);font-weight:700;letter-spacing:0;font-size:14px}
+h1{margin:0 auto 14px;max-width:820px;font-size:clamp(1.7rem,1.2rem + 2vw,2.6rem);line-height:1.3;text-wrap:balance}
+.byline{margin:0 0 6px;color:var(--muted);font-size:14px}
+.video-link{margin:0 0 28px;font-size:14px}
+figure{margin:32px 0}
+figure img{display:block;width:100%;height:auto;aspect-ratio:var(--ar-d,16/9);object-fit:contain;border-radius:12px;
+  box-shadow:var(--shadow);background:var(--surface);cursor:zoom-in}
+@media (max-width:640px){figure picture img{aspect-ratio:var(--ar-m,9/16)}}
+@media (max-width:640px){figure.hero-figure picture img{max-width:300px;margin:0 auto}}
+figure.hero-figure{max-width:720px;margin-left:auto;margin-right:auto}
+hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+p.figcap{margin:-18px auto 1.4em;text-align:center;font-size:14px;color:var(--muted)}
+figcaption{margin:10px auto 0;max-width:720px;font-size:14px;line-height:1.55;color:var(--muted);text-align:center}
+article{max-width:720px;margin:0 auto}
+article figure.section-figure{margin-left:50%;transform:translateX(-50%);width:min(860px,calc(100vw - 32px))}
+h2{margin:56px 0 12px;font-size:1.55rem;line-height:1.4;scroll-margin-top:72px;text-wrap:balance;
+  border-left:5px solid var(--accent);padding-left:14px;margin-left:-19px}
+h3{margin:36px 0 8px;font-size:1.2rem;line-height:1.45}
+p{margin:0 0 1.1em}
+ul,ol{margin:0 0 1.2em;padding-left:1.4em}
+li{margin:.35em 0}
+strong{font-weight:700}
+code{background:var(--code);padding:.1em .4em;border-radius:5px;font:0.9em ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-word}
+section.summary-card{background:var(--card);border:1px solid var(--card-line);border-radius:14px;padding:6px 22px 10px;margin:24px 0 8px;box-shadow:var(--shadow)}
+section.summary-card h2{margin:14px 0 8px;font-size:1.2rem;border-left:0;padding-left:0;margin-left:0}
+section.summary-card p{margin:0 0 .8em;font-size:16.5px}
+ol.takeaways{padding-left:1.6em}
+ol.takeaways li{margin:.8em 0;padding-left:.2em}
+ol.takeaways li::marker{color:var(--accent-ink);font-weight:700}
+ul.sources li{overflow-wrap:anywhere}
+aside.note{background:var(--note);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:0 0 1.6em;font-size:15px;color:var(--ink)}
+aside.note p,aside.note ul{margin:0 0 .6em}
+aside.note ul{padding-left:1.3em}
+figure.diagram{margin:28px 0}
+.mermaid-scroll{overflow-x:auto;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;-webkit-overflow-scrolling:touch}
+.mermaid-scroll pre{margin:0;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;color:var(--ink)}
+.mermaid-scroll svg{display:block;margin:0 auto;height:auto;max-width:100%}
+.table-scroll{overflow-x:auto;margin:0 0 1.6em;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.table-scroll table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;line-height:1.55}
+.table-scroll th,.table-scroll td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.table-scroll th{background:var(--note);font-weight:700}
+.table-scroll tr:last-child td{border-bottom:0}
+.table-scroll td.k{font-weight:600;white-space:nowrap}
+.table-scroll td.nw{white-space:nowrap}
+.table-scroll.wide{margin-left:50%;transform:translateX(-50%);width:min(1040px,calc(100vw - 32px))}
+@media (max-width:640px){.table-scroll.wide{margin-left:0;transform:none;width:auto}}
+@media (max-width:640px){
+  .table-scroll{overflow-x:visible}
+  .table-scroll table{min-width:0}
+  .table-scroll thead{position:absolute;left:-9999px}
+  .table-scroll tr,.table-scroll td{display:block}
+  .table-scroll tr{padding:10px 12px;border-bottom:1px solid var(--line)}
+  .table-scroll tr:last-child{border-bottom:0}
+  .table-scroll td{padding:2px 0;border:0}
+  .table-scroll td.k{color:var(--accent-ink);white-space:normal}
+  .table-scroll td.nw{white-space:normal}
+  .table-scroll td::before{content:attr(data-label) "：";font-weight:700;color:var(--muted);font-size:13px}
+}
+
+p.lede{margin:0 auto 10px;max-width:760px;color:var(--muted);font-size:16px;line-height:1.65}
+footer{max-width:720px;margin:64px auto 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.lightbox{display:none;position:fixed;inset:0;z-index:200;background:rgba(20,18,14,.9);align-items:center;justify-content:center;padding:24px}
+.lightbox.is-open{display:flex}
+.lightbox img{max-width:96vw;max-height:90vh;width:auto;height:auto;border-radius:8px;box-shadow:0 12px 48px rgba(0,0,0,.5);background:#fff}
+.lightbox button{position:absolute;top:14px;right:14px;min-width:44px;min-height:44px;padding:8px 14px;border:0;border-radius:999px;
+  background:#fff;color:#222;font-size:15px;cursor:pointer}
+@media (max-width:760px){
+  h2{margin-left:0;border-left:0;padding-left:0;border-top:3px solid var(--accent);padding-top:10px}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .page{padding:0 16px 64px}
+  header.hero{padding-top:36px}
+  h2{font-size:1.35rem}
+  section.summary-card{padding:4px 16px 8px}
+}
+</style>
+<style data-theme>
+/* theme: blueprint */
+:root{--bg:#f6f5f0;--surface:#fbfaf7;--ink:#161d2b;--muted:#475266;--line:#d4d9e1;--accent:#1d4e78;--accent-ink:#163d5e;--note:#edf2f7;--code:#e6ebf1;--link:#1a5386;--card:#fdf6ef;--card-line:#dfb499;--shadow:0 12px 32px -12px rgba(22,29,43,.14);--th-signal:#b54712;--th-on-accent:#ffffff;--th-font-body:"PingFang TC","Noto Sans TC","Hiragino Sans","Microsoft JhengHei",system-ui,-apple-system,sans-serif;--th-font-display:"PingFang TC","Noto Sans TC","Hiragino Sans","Microsoft JhengHei",system-ui,-apple-system,sans-serif;--th-font-mono:ui-monospace,"SFMono-Regular",Menlo,Monaco,Consolas,"Liberation Mono",monospace;--th-radius:3px;--th-radius-card:4px;--th-radius-note:4px;--th-radius-code:2px;--th-h2-bar-w:3px;--th-h1-size:clamp(1.72rem,1.15rem + 2.15vw,2.85rem);--th-h1-weight:800;--th-h1-spacing:-0.02em;--th-h1-line:1.24;}
+@media (prefers-color-scheme: dark){:root{--bg:#0f141e;--surface:#151c29;--ink:#e8edf5;--muted:#9aa7bd;--line:#263247;--accent:#5ba4cf;--accent-ink:#7ec0e6;--note:#172132;--code:#1d293c;--link:#7ec0e6;--card:#1d1917;--card-line:#6b3d24;--shadow:0 14px 36px -12px rgba(0,0,0,.55);--th-signal:#f07b42;--th-on-accent:#0f141e;}}
+.skip{color:var(--th-on-accent)}
+body{font-family:var(--th-font-body)}
+h1,h2,h3{font-family:var(--th-font-display)}
+code,.mermaid-scroll pre{font-family:var(--th-font-mono)}
+h2{margin-left:0;padding-left:0;border-left:0;border-top:3px solid var(--th-signal,var(--accent));padding-top:10px}
+@media (min-width:761px){section.summary-card h2{border-top:0;padding-top:0}}
+header.hero{text-align:left;max-width:720px;margin-left:auto;margin-right:auto}
+header.hero h1,header.hero p.lede{margin-left:0}
+h1{word-break:keep-all;overflow-wrap:anywhere;font-size:var(--th-h1-size);font-weight:var(--th-h1-weight);letter-spacing:var(--th-h1-spacing);line-height:var(--th-h1-line);}
+figure img,.mermaid-scroll,.table-scroll,.lane{border-radius:var(--th-radius)}
+section.summary-card{border-radius:var(--th-radius-card)}
+aside.note{border-radius:var(--th-radius-note)}
+code{border-radius:var(--th-radius-code)}
+</style>
+<style data-polish>
+/* Precision Blueprint Editorial
+   基礎色（--bg / --ink / --accent …）由 <style data-theme> 提供，這裡只補衍生 token。 */
+
+:root {
+  --dg-grid: rgba(29, 78, 120, .075);
+  --dg-cross: rgba(29, 78, 120, .42);
+  --dg-glass: rgba(246, 245, 240, .88);
+  --dg-shadow: 0 1px 2px rgba(22, 29, 43, .05), 0 14px 36px -18px rgba(22, 29, 43, .28);
+  --dg-edge: #7c899c;
+  --dg-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --dg-text: 46rem;
+  --dg-wide: 62rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dg-grid: rgba(91, 164, 207, .07);
+    --dg-cross: rgba(91, 164, 207, .45);
+    --dg-glass: rgba(15, 20, 30, .88);
+    --dg-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 16px 40px -18px rgba(0, 0, 0, .75);
+    --dg-edge: #66758e;
+  }
+}
+
+/* ---------- 頁面骨架 ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  scroll-padding-top: 64px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  line-height: 1.85;
+  line-break: strict;
+  overflow-wrap: break-word;
+}
+
+/* 刊頭底紋：24px 細格 + 120px 十字準星，往下淡出 */
+body::before,
+body::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 680px;
+  pointer-events: none;
+}
+body::before {
+  background-image:
+    linear-gradient(var(--dg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--dg-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(#000 25%, transparent);
+  mask-image: linear-gradient(#000 25%, transparent);
+}
+body::after {
+  background-image:
+    linear-gradient(transparent 72px, var(--dg-cross) 72px, var(--dg-cross) 73px, transparent 73px),
+    linear-gradient(90deg, transparent 72px, var(--dg-cross) 72px, var(--dg-cross) 73px, transparent 73px);
+  background-size: 120px 120px;
+  -webkit-mask-image: radial-gradient(circle at 72.5px 72.5px, #000 6px, transparent 6.5px), linear-gradient(#000 25%, transparent);
+  mask-image: radial-gradient(circle at 72.5px 72.5px, #000 6px, transparent 6.5px), linear-gradient(#000 25%, transparent);
+  -webkit-mask-size: 120px 120px, 100% 100%;
+  mask-size: 120px 120px, 100% 100%;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.page {
+  width: 100%;
+  max-width: calc(var(--dg-wide) + 3rem);
+  margin: 0 auto;
+  padding: 0 1.5rem 5rem;
+}
+header.hero,
+.page > footer,
+#main > article > * {
+  max-width: var(--dg-text);
+  margin-left: auto;
+  margin-right: auto;
+}
+#main > article > .table-scroll,
+#main > article > #habit-explorer {
+  max-width: var(--dg-wide);
+}
+
+a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+article a, footer a { overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+.skip { z-index: 70; }
+
+/* ---------- 進度條 ---------- */
+#dg-progress {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--th-signal);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+/* ---------- 黏頂導覽 ---------- */
+nav.toc {
+  display: block;
+  position: sticky;
+  z-index: 50;
+  inset: 0 auto auto;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  transform: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: var(--dg-glass);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+nav.toc ul {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  max-width: calc(var(--dg-wide) + 3rem);
+  margin: 0 auto;
+  padding: 3px 1.5rem 0 .85rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+}
+nav.toc ul::-webkit-scrollbar { display: none; }
+nav.toc li { flex: 0 0 auto; margin: 0; padding: 0; }
+nav.toc a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 .65rem;
+  color: var(--muted);
+  font-size: .86rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+nav.toc a:hover { color: var(--ink); }
+nav.toc a.is-active {
+  color: var(--accent-ink);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+nav.toc a:focus-visible { outline-offset: -4px; }
+
+/* ---------- 刊頭 ---------- */
+header.hero {
+  padding: clamp(2.5rem, 7vw, 4.75rem) 0 0;
+  background: none;
+  border: 0;
+  text-align: left;
+}
+.hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  margin: 0 0 1.25rem;
+  padding: .3rem .7rem;
+  color: var(--accent-ink);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 0;
+  font-family: var(--dg-mono);
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.hero .eyebrow::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background:
+    linear-gradient(var(--th-signal), var(--th-signal)) 50% 50% / 9px 1px no-repeat,
+    linear-gradient(var(--th-signal), var(--th-signal)) 50% 50% / 1px 9px no-repeat;
+}
+.hero h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.7rem, 1.15rem + 2.5vw, 2.65rem);
+  font-weight: 800;
+  line-height: 1.36;
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+.hero .lede {
+  margin: 1.25rem 0 0;
+  color: var(--muted);
+  font-size: clamp(1.02rem, .96rem + .3vw, 1.16rem);
+  line-height: 1.8;
+}
+.hero .byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .9rem;
+  margin: 1.5rem 0 0;
+  padding: .85rem 0 0;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  font-size: .88rem;
+  line-height: 1.6;
+}
+.dg-readtime {
+  display: inline-block;
+  padding: .12rem .7rem;
+  color: var(--accent-ink);
+  background: var(--note);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hero .video-link { margin: .6rem 0 0; font-size: .92rem; }
+
+figure.hero-figure {
+  max-width: var(--dg-wide);
+  margin: 2.25rem auto 0;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 0;
+  box-shadow: var(--dg-shadow);
+}
+figure.hero-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ---------- 正文 ---------- */
+#main { padding-top: 2.5rem; }
+#main > article { max-width: none; margin: 0; }
+article p { margin-top: 0; margin-bottom: 1.25em; }
+article ul, article ol { margin-top: 0; margin-bottom: 1.5em; padding-left: 1.5em; }
+article li { margin: 0 0 .6em; padding-left: .15em; }
+article li::marker { color: var(--accent); font-variant-numeric: tabular-nums; }
+article strong { font-weight: 700; }
+
+#main > article > h2 {
+  position: relative;
+  margin-top: 4rem;
+  margin-bottom: 1.35rem;
+  padding: 1.35rem 2rem 0 0;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--dg-edge);
+  font-size: clamp(1.35rem, 1.18rem + .8vw, 1.72rem);
+  font-weight: 800;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+#main > article > h2::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 3.5rem;
+  height: 5px;
+  background: var(--accent);
+}
+#main > article > h2::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: 0;
+  width: 15px;
+  height: 15px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 50% 50% / 15px 1px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 50% 50% / 1px 15px no-repeat;
+}
+#main > article > h3 {
+  margin-top: 2.4rem;
+  margin-bottom: .8rem;
+  color: var(--accent-ink);
+  font-size: 1.16rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+code {
+  padding: .1em .36em;
+  color: var(--accent-ink);
+  background: var(--code);
+  border: 0;
+  border-radius: 3px;
+  font-family: var(--dg-mono);
+  font-size: .87em;
+  overflow-wrap: anywhere;
+}
+pre { max-width: 100%; overflow-x: auto; }
+pre code { padding: 0; background: none; overflow-wrap: normal; }
+
+/* 圖面註框：四角定位記號 */
+aside.note {
+  margin-top: 1.75rem;
+  margin-bottom: 1.75rem;
+  padding: 1.1rem 1.35rem;
+  color: var(--ink);
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 16px 2px,
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 2px 16px,
+    linear-gradient(var(--accent), var(--accent)) 100% 0 / 16px 2px,
+    linear-gradient(var(--accent), var(--accent)) 100% 0 / 2px 16px,
+    linear-gradient(var(--accent), var(--accent)) 0 100% / 16px 2px,
+    linear-gradient(var(--accent), var(--accent)) 0 100% / 2px 16px,
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / 16px 2px,
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / 2px 16px,
+    var(--note);
+  background-repeat: no-repeat;
+  border: 0;
+  border-radius: 0;
+  font-size: .97em;
+}
+aside.note > :last-child { margin-bottom: 0; }
+
+/* 核對重點卡 */
+section.summary-card {
+  margin-top: 3rem;
+  margin-bottom: 3rem;
+  padding: 1.6rem 1.75rem 1.3rem;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 5px solid var(--th-signal);
+  border-radius: 0;
+  box-shadow: none;
+}
+section.summary-card h2 {
+  margin: 0 0 1rem;
+  padding: 0;
+  color: var(--th-signal);
+  background: none;
+  border: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+section.summary-card ul { margin: 0; padding: 0; list-style: none; }
+section.summary-card li {
+  position: relative;
+  margin: 0;
+  padding: .8rem 0 .8rem 1.75rem;
+  border-top: 1px solid var(--card-line);
+}
+section.summary-card li::before {
+  content: "";
+  position: absolute;
+  top: 1.38rem;
+  left: .1rem;
+  width: .8rem;
+  height: .4rem;
+  border: solid var(--th-signal);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+
+figure.section-figure { margin-top: 2.25rem; margin-bottom: 2.25rem; padding: 0; }
+figure.section-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+figure.section-figure figcaption {
+  margin: .7rem 0 0;
+  color: var(--muted);
+  font-size: .87rem;
+  line-height: 1.7;
+  text-align: left;
+}
+
+/* ---------- 表格 ---------- */
+.table-scroll {
+  margin-top: 1.75rem;
+  margin-bottom: 2.25rem;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: 0;
+}
+.table-scroll table { width: 100%; margin: 0; border: 0; border-collapse: collapse; font-size: .94rem; line-height: 1.75; }
+.table-scroll th,
+.table-scroll td { padding: .85rem 1rem; border: 0; text-align: left; vertical-align: top; }
+.table-scroll th {
+  color: var(--accent-ink);
+  background: var(--note);
+  border-bottom: 1px solid var(--line);
+  font-size: .86rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.table-scroll tbody tr { background: none; }
+.table-scroll tbody tr + tr td { border-top: 1px solid var(--line); }
+.table-scroll td.k { color: var(--ink); font-weight: 700; }
+.table-scroll td.nw { color: var(--th-signal); font-weight: 700; white-space: nowrap; }
+
+.sources { font-size: .93rem; line-height: 1.75; }
+.page > footer {
+  margin-top: 4rem;
+  padding: 1.25rem 0 0;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  font-size: .86rem;
+  line-height: 1.8;
+}
+
+/* 燈箱：開關機制由既有樣式負責，這裡只管層級與焦點 */
+.lightbox { z-index: 100; }
+.lightbox button:focus-visible,
+.lightbox img:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px #0f141e;
+}
+figure img:focus-visible,
+figure a:focus-visible,
+figure button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+/* ---------- 互動檢核器 ---------- */
+#habit-explorer {
+  margin-top: 1.75rem;
+  margin-bottom: 3rem;
+  padding: 1.5rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  box-shadow: var(--dg-shadow);
+  line-height: 1.7;
+}
+#habit-explorer [hidden] { display: none !important; }
+#habit-explorer p,
+#habit-explorer h3,
+#habit-explorer h4,
+#habit-explorer dl,
+#habit-explorer dt,
+#habit-explorer dd { margin: 0; padding: 0; }
+
+.dg-explorer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+}
+.dg-explorer-title { color: var(--ink); font-size: 1.22rem; font-weight: 800; line-height: 1.5; }
+.dg-explorer-score { color: var(--accent-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.dg-segbar { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin: .85rem 0 0; }
+.dg-seg { height: 12px; background: var(--code); border: 1px solid var(--dg-edge); }
+.dg-seg.is-done { background: var(--accent); border-color: var(--accent); }
+
+.dg-diagnosis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem .8rem;
+  min-height: 3.4em;
+  align-content: flex-start;
+}
+#habit-explorer .dg-diagnosis { margin: .85rem 0 1.1rem; }
+.dg-diagnosis strong { color: var(--th-signal); }
+.dg-diagnosis span { flex: 1 1 18rem; min-width: 0; }
+
+.dg-filter { display: flex; align-items: flex-start; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--line); }
+.dg-filter-label { flex: 0 0 auto; color: var(--muted); font-size: .88rem; line-height: 40px; }
+.dg-tabs { display: flex; flex-wrap: wrap; gap: .4rem; min-width: 0; }
+
+/* 按鈕不設 transition：選中態必須立即到位 */
+.dg-tab,
+.dg-act,
+#dg-fab button {
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+  transition: none;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.dg-tab,
+.dg-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 40px;
+  padding: 0 .85rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--dg-edge);
+  border-radius: 3px;
+  font-size: .9rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.dg-tab:hover,
+.dg-act:hover { background: var(--note); border-color: var(--accent); }
+.dg-tab[aria-pressed="true"],
+.dg-act[aria-pressed="true"] {
+  color: var(--th-on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.dg-tab-count { font-family: var(--dg-mono); font-size: .82em; }
+
+.dg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  padding: .75rem 0 1rem;
+  border-top: 1px solid var(--line);
+}
+.dg-shown { flex: 1 1 auto; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+
+.dg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: 1rem; }
+.dg-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.1rem 1.15rem .5rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.dg-card.is-done { border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
+.dg-card-top { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.dg-card-num { color: var(--accent-ink); font-family: var(--dg-mono); font-size: 1.05rem; font-weight: 700; }
+.dg-card-tag { flex: 1 1 auto; min-width: 0; color: var(--muted); font-size: .84rem; }
+.dg-risk {
+  flex: 0 0 auto;
+  padding: .1rem .6rem;
+  border: 1px solid var(--th-signal);
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.dg-risk-high { color: var(--th-on-accent); background: var(--th-signal); }
+.dg-risk-mid { color: var(--th-signal); }
+.dg-risk-low { color: var(--muted); border-color: var(--dg-edge); }
+#habit-explorer .dg-card-title { margin: .55rem 0 .4rem; color: var(--ink); font-size: 1.06rem; font-weight: 700; line-height: 1.55; }
+.dg-card-note { font-size: .93rem; }
+
+#habit-explorer .dg-diff { margin: .9rem 0; border: 1px solid var(--line); font-size: .91rem; line-height: 1.65; }
+.dg-diff > div { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: .75rem; padding: .6rem .75rem; }
+.dg-diff dt { font-size: .84rem; font-weight: 700; line-height: 1.8; white-space: nowrap; }
+.dg-diff-before { color: var(--muted); background: var(--surface); }
+.dg-diff-after { position: relative; color: var(--ink); background: var(--note); border-top: 1px solid var(--accent); }
+.dg-diff-after dt { color: var(--accent-ink); }
+.dg-diff-after::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 1.7rem;
+  border: 6px solid transparent;
+  border-top-color: var(--accent);
+  border-bottom-width: 0;
+}
+.dg-card-risk { color: var(--muted); font-size: .86rem; }
+
+.dg-check {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: .3rem;
+  color: var(--ink);
+  font-size: .93rem;
+  cursor: pointer;
+}
+.dg-check input { flex: 0 0 auto; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.is-done .dg-check { color: var(--accent-ink); font-weight: 700; }
+
+/* 精簡清單：只留勾選、編號、標題、風險 */
+.dg-grid.is-list { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--line); }
+.is-list .dg-card {
+  display: grid;
+  grid-template-columns: 44px 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 .4rem;
+  padding: .25rem .5rem .25rem 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+.is-list .dg-card-top { display: contents; }
+.is-list .dg-card-tag,
+.is-list .dg-card-note,
+.is-list .dg-diff,
+.is-list .dg-card-risk,
+.is-list .dg-check span { display: none; }
+.is-list .dg-check { grid-column: 1; grid-row: 1; justify-content: center; margin: 0; padding: 0; }
+.is-list .dg-card-num { grid-column: 2; grid-row: 1; font-size: .92rem; }
+#habit-explorer .is-list .dg-card-title { grid-column: 3; grid-row: 1; margin: 0; padding: .4rem 0; font-size: .97rem; }
+.is-list .dg-risk { grid-column: 4; grid-row: 1; }
+.is-list .dg-card.is-done .dg-card-title { color: var(--accent-ink); }
+
+.dg-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: 1.25rem;
+  border: 1px dashed var(--dg-edge);
+}
+#habit-explorer .dg-source { margin-top: 1.1rem; color: var(--muted); font-size: .84rem; }
+
+/* ---------- 快速跳轉列 ---------- */
+#dg-fab {
+  position: fixed;
+  z-index: 40;
+  right: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  margin: 0;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--dg-edge);
+  border-radius: 24px;
+  box-shadow: var(--dg-shadow);
+}
+#dg-fab.is-top,
+#dg-fab.is-away { visibility: hidden; }
+#dg-fab button {
+  min-height: 40px;
+  padding: 0 .85rem;
+  color: var(--accent-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 20px;
+  font-size: .86rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#dg-fab button:hover { background: var(--note); }
+#dg-fab button:focus-visible { outline-offset: -2px; border-radius: 20px; }
+
+/* 兩側留白夠寬時改直排，放在內容欄外 */
+@media (min-width: 1280px) {
+  #dg-fab { flex-direction: column; }
+  #dg-fab.is-away:not(.is-top) { visibility: visible; }
+}
+
+/* ---------- 顯影（class 只由 JS 加上，沒有 JS 就不會隱藏） ---------- */
+.dg-reveal { opacity: 0; transform: translateY(10px); }
+.dg-reveal.is-revealed { opacity: 1; transform: none; transition: opacity .45s ease-out, transform .45s ease-out; }
+
+/* ---------- 手機 ---------- */
+@media (max-width: 720px) {
+  .page { padding: 0 1.125rem 6rem; }
+  body::before, body::after { height: 520px; }
+  nav.toc ul { padding-left: .475rem; }
+  figure.hero-figure { margin-top: 1.75rem; padding: 6px; }
+  #main { padding-top: 1.75rem; }
+  #main > article > h2 { margin-top: 3.25rem; }
+  aside.note { padding: 1rem 1.1rem; }
+  section.summary-card { padding: 1.25rem 1.1rem .9rem; }
+
+  /* 表格改直式卡片 */
+  .table-scroll { overflow: visible; background: none; border: 0; }
+  .table-scroll table,
+  .table-scroll tbody,
+  .table-scroll tr,
+  .table-scroll td { display: block; width: 100%; min-width: 0; max-width: none; }
+  .table-scroll thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .table-scroll tbody tr {
+    margin: 0 0 1rem;
+    padding: .4rem 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+  }
+  .table-scroll td,
+  .table-scroll tbody tr + tr td { padding: .5rem 1rem; border: 0; }
+  .table-scroll td.nw { white-space: normal; }
+  .table-scroll td.k { font-size: 1.05rem; }
+  .table-scroll td::before {
+    content: attr(data-label);
+    display: block;
+    float: none;
+    width: auto;
+    margin: 0;
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  #habit-explorer { padding: 1.1rem .9rem; }
+  .dg-diagnosis { min-height: 6.8em; }
+  .dg-filter { display: block; }
+  .dg-filter-label { display: block; margin-bottom: .3rem; line-height: 1.5; }
+  .dg-tab, .dg-act { min-height: 44px; padding: 0 .75rem; }
+  .dg-card { padding: 1rem .9rem .4rem; }
+
+  #dg-fab { right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom, 0px)); padding: 2px; }
+  #dg-fab button { min-height: 44px; padding: 0 .7rem; font-size: .84rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .dg-reveal, .dg-reveal.is-revealed { opacity: 1; transform: none; transition: none; }
+}
+
+@media print {
+  nav.toc, #dg-progress, #dg-fab { display: none; }
+  .dg-reveal { opacity: 1; transform: none; }
+  body::before, body::after { display: none; }
+}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<nav class="toc" aria-label="章節導覽"><ul><li><a href="#sec-1" title="開場：同一個錯，讓機器擋第二次">開場</a></li><li><a href="#sec-2" title="先抓重點：這篇在講什麼">重點</a></li><li><a href="#sec-3" title="一、影片畫面與簡報核對">簡報核對</a></li><li><a href="#sec-4" title="二、3,000 PR 與環境硬化（00:40–03:42）">環境硬化</a></li><li><a href="#sec-5" title="三、Code Is Memory 與脈絡約束（03:42–10:29、12:19–17:08）">脈絡約束</a></li><li><a href="#sec-6" title="四、用 TLA+ 與 Lean 校正 Agent（10:29–12:19）">形式驗證</a></li><li><a href="#sec-7" title="五、AI-first 語言、自寫相依性與 Token 預算（17:08–26:48）">語言相依</a></li><li><a href="#sec-8" title="六、互動檢核器：盤點你的 AI 寫碼防 slop 護欄">防slop表</a></li><li><a href="#sec-9" title="七、資安邊界與台灣中小型團隊導入順序（本文評估）">資安落地</a></li><li><a href="#sec-10" title="八、外部回應與查證註記">外部評論</a></li><li><a href="#sec-11" title="九、結論：如果只做一件事">結論</a></li><li><a href="#sec-12" title="製作說明">製作說明</a></li><li><a href="#sec-13" title="來源清單">來源</a></li></ul></nav>
+<div class="page">
+<header class="hero">
+<p class="eyebrow">深度導讀</p>
+<h1>月發 3,000 個 PR 只是引子：Lauren Tan（Poteto）談高品質 AI 程式碼的環境硬化與形式化驗證</h1>
+<p class="lede">Syntax 訪談深度導讀——拆解「同一個錯，讓機器擋第二次」、TLA+／Lean 邊界、畫面核對與雙語同步播放器</p>
+<p class="byline">整理：2026-12-25　資料截至 2026-12-25</p>
+</header>
+<main id="main"><article>
+<figure class="hero-figure"><img src="images/hero-16x9.svg" alt="社論藍圖主視覺：從雜亂未驗證的程式碼碎片，經過型別約束、確定性 Lint 與形式化驗證三道關卡收斂成穩固架構" width="1200" height="675" loading="eager" style="--ar-d:1200/675" tabindex="0" role="button" aria-label="放大圖片：社論藍圖主視覺：從雜亂未驗證的程式碼碎片，經過型別約束、確定性 Lint 與形式化驗證三道關卡收斂成穩固架構"><figcaption>社論藍圖主視覺：從雜亂未驗證的程式碼碎片，經過型別約束、確定性 Lint 與形式化驗證三道關卡收斂成穩固架構</figcaption></figure>
+<aside class="note"><p>本導讀的分析與撰稿由 AI 模型完成，不是人類分析，也沒有經過人工逐句校稿。想閱讀完整逐字譯文或邊看邊學，可開啟<a href="translation-zh.html">全文繁中譯本</a>或<a href="player.html">中英雙語同步播放器</a>。</p></aside>
+<h2 id="sec-1">開場：同一個錯，讓機器擋第二次</h2>
+<p>2026 年 12 月 16 日，開發者頻道 <strong>Syntax</strong> 在 AI Engineer Code Summit 現場訪談 <strong>Lauren Tan（@poteto）</strong>，標題為 <a href="https://www.youtube.com/watch?v=oUxt3qG3QvE" target="_blank" rel="noopener noreferrer">《Poteto&#x27;s secret to quality AI Code》</a>（片長 28 分 46 秒，截至 12 月 25 日約 19.4 萬次觀看）。</p>
+<p>開場時主持人提到她一個月發了 2,500 個 PR，她當場更正：<strong>是 3,000 個</strong>（講者自述，未在本集訪談提供缺陷率、revert 率或事故數）。整集聽下來，她很少談 Prompt 技巧，反覆強調的是同一件事：</p>
+<aside class="note"><p>重點（本文歸納）：每次不得不糾正 AI Agent 時，不要只停在聊天視窗或文件——把規則轉成型別系統、Lint 規則、目錄邊界或自動化檢查，讓同一種錯誤更難再發生。</p></aside>
+<section class="summary-card" aria-labelledby="sec-2">
+<h2 id="sec-2">先抓重點：這篇在講什麼</h2>
+<ul><li><strong>本集無簡報</strong>：這支 Syntax 影片是純對談，<strong>片中沒有技術簡報投影片</strong>；真正搭配簡報的是她在同場會議的主題演講《All Code Is Slop (Except Mine)》。</li><li><strong>先校正三個常見誤讀</strong>：本集訪談裡，「無 CI、Agent 自跑檢查就合併」是<strong>個人業餘專案</strong>的實驗；「禁用註解」保留了附外部原因 URL 的例外；「自寫相依性」則是對未來趨勢的預測。</li><li><strong>核心在環境而非換模型</strong>：從環境硬化、Code Is Memory、<code>Dune</code> 框架、<code>.hot</code> 檔名約束到 <code>TLA+</code>／<code>Lean</code> 形式化驗證，重點都落在 <strong>Harness、Context 與驗證迴圈</strong>。</li><li><strong>形式化驗證有兩個提醒</strong>：spec 用另一種語言寫，總有寫錯風險（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=642s" target="_blank" rel="noopener noreferrer">10:42</a>）；產品還沒定型就導入，則像太早灌水泥（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=703s" target="_blank" rel="noopener noreferrer">11:43</a>）。</li></ul>
+</section>
+<h2 id="sec-3">一、影片畫面與簡報核對</h2>
+<p>這支 Syntax 影片全程是 AI Engineer Code Summit 現場的純對談，<strong>沒有任何技術簡報投影片</strong>；片頭約 40 秒處的字幕卡標示 <strong><code>Software Engineer @SpaceXSI</code></strong>（Codex 外部查證其同場演講主辦方資料為 SpaceX Super Intelligence 的 Principal Engineer，負責 Grok Bot）。</p>
+<figure class="section-figure"><img src="images/orig-intro-lauren-tan.jpg" alt="Syntax 訪談開場畫面：AI Engineer Code Summit 現場，主持人與 Lauren Tan 的字幕卡標示 Software Engineer @SpaceXSI" width="1280" height="720" loading="lazy" style="--ar-d:1280/720" tabindex="0" role="button" aria-label="放大圖片：Syntax 訪談開場畫面：AI Engineer Code Summit 現場，主持人與 Lauren Tan 的字幕卡標示 Software Engineer @SpaceXSI"><figcaption>Syntax 訪談開場畫面：AI Engineer Code Summit 現場，主持人與 Lauren Tan 的字幕卡標示 Software Engineer @SpaceXSI</figcaption></figure>
+<p>至於社群常連在一起轉傳的簡報概念（倒信任金字塔／Inverse Trust Pyramid、2026 年 10 月個人完成 <strong>3,127 個 PR</strong>、Grok Bot 團隊合併 <strong>10,926 個 PR</strong>、團隊回退比例約 <strong>0.5%</strong>、<code>Bombadil</code> 與開源技能集 <code>pstack</code>），出自她在同場會議（2026 年 11 月）的主題演講《All Code Is Slop (Except Mine)》（數據為第一方自報、無獨立稽核，且後續 PR 修復未必計入 revert）。本文會將「本集逐字稿親口說的」與「同場演講補充脈絡」分開標示；抽幀核對方法見文末〈製作說明〉。</p>
+<h2 id="sec-4">二、3,000 PR 與環境硬化（00:40–03:42）</h2>
+<p>談到一個月 3,000 個 PR 怎麼顧品質（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=40s" target="_blank" rel="noopener noreferrer">00:40</a>），Lauren Tan 的回答集中在把審查壓力從人眼移到環境裡。她仍會讀部分程式碼，只是不再逐行盯每個 PR（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=65s" target="_blank" rel="noopener noreferrer">01:05</a>）。</p>
+<figure class="section-figure"><picture><source media="(max-width: 640px)" srcset="images/fig-pyramid-zh-mobile.svg"><img src="images/fig-pyramid-zh.svg" alt="五層 AI 程式碼品質防線示意：L1 目錄結構與架構邊界、L2 型別與確定性 Lint、L3 自動化測試與雲端 CI、L4 形式化驗證、L5 文字提示與人工審查" width="1200" height="580" loading="lazy" style="--ar-d:1200/580;--ar-m:720/1120" tabindex="0" role="button" aria-label="放大圖片：五層 AI 程式碼品質防線示意：L1 目錄結構與架構邊界、L2 型別與確定性 Lint、L3 自動化測試與雲端 CI、L4 形式化驗證、L5 文字提示與人工審查"></picture><figcaption>五層 AI 程式碼品質防線示意：L1 目錄結構與架構邊界、L2 型別與確定性 Lint、L3 自動化測試與雲端 CI、L4 形式化驗證、L5 文字提示與人工審查</figcaption></figure>
+<p>具體做法分兩層：</p>
+<ul><li><strong>每次失敗就硬化一次環境</strong>：每當 Agent 寫出不理想的程式碼，優先轉成確定性 Lint 規則，或重構 API 讓錯誤寫法寫不出來。</li><li><strong>Cursor Cloud Agents 與獨立 VM</strong>（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=127s" target="_blank" rel="noopener noreferrer">02:07</a>）：每個雲端 Agent 都有獨立的 Linux VM，能自己安裝工具並跑測試。</li></ul>
+<p>至於拿掉 CI、完全靠 Agent 自跑檢查就合併，她在逐字稿明講那是<strong>個人業餘專案（side project）</strong>的實驗（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=186s" target="_blank" rel="noopener noreferrer">03:06</a>），不應直接等同正式團隊流程。</p>
+<h2 id="sec-5">三、Code Is Memory 與脈絡約束（03:42–10:29、12:19–17:08）</h2>
+<h3>1. Code Is Memory：程式碼是一種記憶形式</h3>
+<p>談到 Agent 記憶體系統時（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=222s" target="_blank" rel="noopener noreferrer">03:42</a>），她說程式碼本身就是「一種記憶形式」（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=276s" target="_blank" rel="noopener noreferrer">04:36</a>–<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=307s" target="_blank" rel="noopener noreferrer">05:07</a>）。當 repo 的型別與架構邊界夠強，Agent 讀進來就能學到正確慣例。但若接手的是型別鬆散的舊系統，本文提醒：Agent 讀進來的反而是壞慣例，商業決策背後的「為什麼」也未必全在程式碼裡。</p>
+<h3>2. 多餘的 Markdown 與禁用註解</h3>
+<ul><li><strong>多餘的 Markdown（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=412s" target="_blank" rel="noopener noreferrer">06:52</a>）</strong>：她坦言阻止 Agent 亂生文件這件事大致還沒解決；團隊維護的 rules／skills 檔，則會搭配小型 evals 輔助檢查。</li><li><strong>禁用程式碼註解（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=496s" target="_blank" rel="noopener noreferrer">08:16</a>）</strong>：她反對容易過時、誤導人類與 AI 的註解（本文建議改將限制理由寫進 Lint 錯誤訊息）。但她保留了一個明確例外：<strong>如果是針對外部或上游問題、帶有 URL 的註解，可以保留</strong>（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=579s" target="_blank" rel="noopener noreferrer">09:39</a>）。</li></ul>
+<h3>3. 目錄結構、檔名脈絡與 <code>Dune</code> 框架</h3>
+<p>Lauren 在本集提到 Grok Bot 使用的框架 <strong><code>Dune</code></strong> 及其 Lint 規則，源自她開發 Cursor 時的觀察（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=825s" target="_blank" rel="noopener noreferrer">13:45</a>）。</p>
+<p>另一個能直接參考的例子出自她自己做的遊戲（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=916s" target="_blank" rel="noopener noreferrer">15:16</a>–<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=947s" target="_blank" rel="noopener noreferrer">15:47</a>）：<strong>用 <code>.hot</code> 副檔名標記效能熱點檔案，並搭配 Lint 規則禁止在裡面配置記憶體</strong>。檔名負責提示脈絡，Lint 負責強制執行。</p>
+<figure class="section-figure"><picture><source media="(max-width: 640px)" srcset="images/fig-hardening-loop-zh-mobile.svg"><img src="images/fig-hardening-loop-zh.svg" alt="從犯錯到環境硬化迴圈圖：01 Agent 犯錯、02 人類辨識、03 轉為環境約束、04 下次自動攔截，並以 .hot 檔名搭配 Lint 禁止配置記憶體為例" width="1200" height="540" loading="lazy" style="--ar-d:1200/540;--ar-m:720/1080" tabindex="0" role="button" aria-label="放大圖片：從犯錯到環境硬化迴圈圖：01 Agent 犯錯、02 人類辨識、03 轉為環境約束、04 下次自動攔截，並以 .hot 檔名搭配 Lint 禁止配置記憶體為例"></picture><figcaption>從犯錯到環境硬化迴圈圖：01 Agent 犯錯、02 人類辨識、03 轉為環境約束、04 下次自動攔截，並以 .hot 檔名搭配 Lint 禁止配置記憶體為例</figcaption></figure>
+<h2 id="sec-6">四、用 TLA+ 與 Lean 校正 Agent（10:29–12:19）</h2>
+<p>當一般測試不足以覆蓋複雜狀態時，她談到用 <strong><code>TLA+</code></strong> 與 <strong><code>Lean</code></strong> 搭配 Agent 做形式化驗證（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=629s" target="_blank" rel="noopener noreferrer">10:29</a>）。（本文補充：<code>TLA+</code> 常用於併發與非同步狀態機模型檢查，<code>Lean</code> 常用於定理證明。）</p>
+<p>她也明確給了兩個風險提醒：</p>
+<ul><li><strong>spec 總有寫錯的風險（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=642s" target="_blank" rel="noopener noreferrer">10:42</a>）</strong>：spec 用另一種語言撰寫，一旦寫錯，驗證通過也只是符合錯誤規格。</li><li><strong>別太早導入（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=703s" target="_blank" rel="noopener noreferrer">11:43</a>）</strong>：如果產品願景與形狀還沒定型就導入形式化驗證，就像太早灌水泥。</li></ul>
+<figure class="section-figure"><picture><source media="(max-width: 640px)" srcset="images/fig-formal-boundary-zh-mobile.svg"><img src="images/fig-formal-boundary-zh.svg" alt="形式化驗證能力邊界圖：TLA+ 與 Lean 證明形式規格與程式碼實作對齊，但需求與規格之間仍存在寫錯風險，須於核心穩定且有人能審查 spec 時導入" width="1200" height="540" loading="lazy" style="--ar-d:1200/540;--ar-m:720/1080" tabindex="0" role="button" aria-label="放大圖片：形式化驗證能力邊界圖：TLA+ 與 Lean 證明形式規格與程式碼實作對齊，但需求與規格之間仍存在寫錯風險，須於核心穩定且有人能審查 spec 時導入"></picture><figcaption>形式化驗證能力邊界圖：TLA+ 與 Lean 證明形式規格與程式碼實作對齊，但需求與規格之間仍存在寫錯風險，須於核心穩定且有人能審查 spec 時導入</figcaption></figure>
+<h2 id="sec-7">五、AI-first 語言、自寫相依性與 Token 預算（17:08–26:48）</h2>
+<ul><li><strong>過去很貴、現在變便宜的事（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1028s" target="_blank" rel="noopener noreferrer">17:08</a>）</strong>：此段她舉的例子是形式化驗證，以及測試與 QA 工具（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1068s" target="_blank" rel="noopener noreferrer">17:48</a>–<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1099s" target="_blank" rel="noopener noreferrer">18:19</a>）——Agent 大幅壓低了實作這些工具的成本。</li><li><strong>AI-first 語言（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1219s" target="_blank" rel="noopener noreferrer">20:19</a>）</strong>：她期待未來出現更適合 Agent 撰寫與驗證的新語言設計。</li><li><strong>自寫相依性（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1407s" target="_blank" rel="noopener noreferrer">23:27</a>）</strong>：她預測未來部分團隊會為了更貼合需求而自寫相依套件（供應鏈安全則是主持人在 <a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1437s" target="_blank" rel="noopener noreferrer">23:57</a> 提出討論的面向）。這是趨勢預測，她未說自己已全面汰換外部套件。</li><li><strong>沒有無限 Token 預算怎麼辦？（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1527s" target="_blank" rel="noopener noreferrer">25:27</a>）</strong>：她分享換工作空檔那個月只用<strong>每月 200 美元的訂閱</strong>工作（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1557s" target="_blank" rel="noopener noreferrer">25:57</a>）。預算有限時，流程「不會改變太多」，主要是減少同時平行執行的 Agent 數量（<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1587s" target="_blank" rel="noopener noreferrer">26:27</a>）。</li></ul>
+<h2 id="sec-8">六、互動檢核器：盤點你的 AI 寫碼防 slop 護欄</h2>
+<p>用下面的篩選器檢查這 10 項實戰護欄，勾選狀態只保存在你的瀏覽器本機：</p>
+<h2 id="sec-9">七、資安邊界與台灣中小型團隊導入順序（本文評估）</h2>
+<h3>四個高風險面與優先控制點</h3>
+<div class="table-scroll wide" tabindex="0" role="region" aria-label="表格（可左右捲動）"><table><thead><tr><th scope="col">風險面</th><th scope="col">風險</th><th scope="col">會出什麼事</th><th scope="col">先做什麼</th></tr></thead><tbody><tr><td class="k" data-label="風險面"><strong>高頻合併</strong></td><td class="nw" data-label="風險">高</td><td data-label="會出什麼事">惡意變更混入大量 PR，或 Agent 同時改 code、測試與 lint 讓檢查失效。</td><td data-label="先做什麼">保護驗證迴圈（獨立 owner）；auth、金流、IaC、CI 檔強制真人審查。</td></tr><tr><td class="k" data-label="風險面"><strong>禁用註解</strong></td><td class="nw" data-label="風險">中</td><td data-label="會出什麼事">後續 Agent 誤刪安全檢查；或讀入註解裡的外部 URL 遭受間接提示詞注入。</td><td data-label="先做什麼">刪註解前先搬移威脅假設到負向測試或 ADR；外部內容一律視為不可信資料。</td></tr><tr><td class="k" data-label="風險面"><strong>自寫相依性</strong></td><td class="nw" data-label="風險">高</td><td data-label="會出什麼事">上游投毒面縮小但自有漏洞增加，且失去現成 SCA／CVE 通報覆蓋。</td><td data-label="先做什麼">加密、認證、複雜 parser 絕不自寫；自寫元件須補 SAST 與 fuzzing。</td></tr><tr><td data-label="風險面"><strong>Cloud Agents 權限</strong></td><td class="nw" data-label="風險">高</td><td data-label="會出什麼事">惡意套件或注入攻擊竊取 token、外送原始碼或以 Agent 身分推送變更。</td><td data-label="先做什麼">拋棄式 VM、短效限定 repo 憑證、egress allowlist，不放 production secrets。</td></tr></tbody></table></div>
+<h3>台灣中小型團隊的四階段建議順序</h3>
+<ol class="takeaways"><li><strong>先抓 3 個最常重犯的錯誤</strong>：挑一個 repo，改成型別、Lint 規則或檔名邊界（如 <code>.hot</code>），並確認誤報可接受。</li><li><strong>鎖住合併端檢查</strong>：把「Agent 自跑檢查」和「正式主分支 CI」切開；rules／skills 開始配小型 evals。</li><li><strong>再調高平行度</strong>：先確認 CI 佇列、VM 費用與人工審查等待時間撐得住，再增加平行 Agent 數量。</li><li><strong>最後才碰形式化驗證</strong>：只針對穩定且高風險的核心（如金流狀態機、權限模型）試做 <code>TLA+</code>／<code>Lean</code>，前提是團隊裡有人能審 spec。</li></ol>
+<h2 id="sec-10">八、外部回應與查證註記</h2>
+<ul><li><strong>郭曜郎／Paul Kuo（2026-11-19，回應同場演講與公開資料）</strong>：<a href="https://paulkuo.tw/articles/agent-mistakes-into-checks/" target="_blank" rel="noopener noreferrer">〈一個月三千個 PR 的前提：Lauren Tan 把 agent 的錯改成程式檢查〉</a>，明確區分個人 3,000（同場統計 3,127）與團隊 11,000（10,926），指出 0.5% revert 屬團隊自報且後續修補未必計入。</li><li><strong>Stephen Taipei（2026-12-08，回應同場演講與公開資料）</strong>：<a href="https://stephen.taipei/articles/lauren-tan-poteto-agent-engineering" target="_blank" rel="noopener noreferrer">〈Lauren Tan（@poteto）人物誌：從 React Compiler 到 Grok Bot，一個月 3,000 個 PR 還能守住品質的工程方法〉</a>，整理 <code>pstack</code>、<code>Dune</code> 與演講方法，並提醒應同時追蹤使用者體驗與回退指標。</li><li><strong>未證實與檢索缺口</strong>：本集影片未揭露團隊的缺陷率、revert 計算公式、CI／VM 費用與 Cloud Agents 確切網路隔離細節；截至 2026-12-25，尚未查得專門針對本集 12 月 16 日 Syntax 訪談的 HN 討論串或第三方獨立稽核研究。</li></ul>
+<h2 id="sec-11">九、結論：如果只做一件事</h2>
+<p>這週打開你最常修的 repo，挑出一個 AI 代理最近<strong>重犯超過兩次</strong>的錯。</p>
+<p>別再把它貼進 <code>AGENTS.md</code>。</p>
+<p>把它寫成一條能報出清楚原因的 Lint 規則，讓下一輪的自己和 AI 都再也犯不了。</p>
+<h2 id="sec-12">製作說明</h2>
+<p>本導讀由 AI 模型協作完成，不是人類分析，未經人工逐句校稿：Gemini 統籌、影片抽幀核對與建置網頁，Claude Opus 負責風格決策（<code>blueprint</code>）、雙導師透鏡備忘與總編輯審查，Codex 負責外部查證與數據核對，繁中字幕由逐句翻譯管線產生。影片畫面核對係透過 <code>ffmpeg</code> 每 12 秒抽取 1 幀（共 144 幀）目視檢查，確認本集無技術簡報投影片。字幕未逐秒重做聽音校對。完整譯文見<a href="translation-zh.html">全文繁中譯本</a>，邊看邊學請開啟<a href="player.html">中英雙語同步播放器</a>。</p>
+<h2 id="sec-13">來源清單</h2>
+<ol class="takeaways"><li>Syntax，<a href="https://www.youtube.com/watch?v=oUxt3qG3QvE" target="_blank" rel="noopener noreferrer">Poteto&#x27;s secret to quality AI Code（YouTube <code>oUxt3qG3QvE</code>）</a>，2026-12-16（片長 28:46，含人工英文字幕與 15 個官方章節）。</li><li>影片畫面核對紀錄：144 幀總覽圖確認無技術簡報投影片，片頭字幕卡顯示 <code>Software Engineer @SpaceXSI</code>。</li><li>郭曜郎（Paul Kuo），<a href="https://paulkuo.tw/articles/agent-mistakes-into-checks/" target="_blank" rel="noopener noreferrer">〈一個月三千個 PR 的前提：Lauren Tan 把 agent 的錯改成程式檢查〉</a>，2026-11-19。</li><li>Stephen Taipei，<a href="https://stephen.taipei/articles/lauren-tan-poteto-agent-engineering" target="_blank" rel="noopener noreferrer">〈Lauren Tan（@poteto）人物誌：從 React Compiler 到 Grok Bot，一個月 3,000 個 PR 還能守住品質的工程方法〉</a>，2026-12-08。</li></ol>
+</article></main>
+<footer>
+<p>本頁為對 Syntax 訪談 Lauren Tan（@poteto）《Poteto&#x27;s secret to quality AI Code》（2026-12-16）的非官方深度導讀，原影片版權屬 Syntax。本導讀的研究、翻譯、撰稿、查證與圖表由 AI 模型協作完成，並非人類分析，未經人工逐句校稿（分工見文末〈製作說明〉）。</p>
+</footer>
+</div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="圖片放大檢視"><button type="button" aria-label="關閉放大檢視">關閉（Esc）</button></div>
+<script>
+(function(){
+  var box=document.getElementById('lightbox'), big=box.querySelector('img')||box.appendChild(document.createElement('img')), btn=box.querySelector('button'), last=null;
+  function open(img){last=img;big.src=img.currentSrc||img.src;big.alt=img.alt;box.classList.add('is-open');btn.focus();}
+  function close(){box.classList.remove('is-open');big.removeAttribute('src');if(last){last.focus();}}
+  document.querySelectorAll('figure img').forEach(function(img){
+    img.addEventListener('click',function(){open(img);});
+    img.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(img);}});
+  });
+  box.addEventListener('click',function(e){if(e.target===box||e.target===btn){close();}});
+  document.addEventListener('keydown',function(e){
+    if(!box.classList.contains('is-open'))return;
+    if(e.key==='Escape'){close();}
+    if(e.key==='Tab'){e.preventDefault();btn.focus();}
+  });
+})();
+</script>
+<script data-polish>
+(function () {
+  "use strict";
+
+  /* title / note / risk / layer 沿用前一版；before / after 只整理導讀正文已有的觀念 */
+  var ITEMS = [
+    { n: 1, cat: "env", label: "環境硬化", title: "把重複糾正變成型別或 Lint 規則", layer: "Harness", note: "遇到 Agent 犯同樣的錯，不再只貼進 AGENTS.md，而是寫成確定性擋板與可讀的錯誤訊息。", risk: "低（高投報，最先落地）",
+      before: "把糾正留在聊天視窗，或再貼一次 AGENTS.md。",
+      after: "寫成型別或 Lint 規則，報錯時直接講清楚原因。" },
+    { n: 2, cat: "env", label: "環境硬化", title: "目錄結構與檔名即脈絡（如 .hot）", layer: "Context", note: "用檔名與目錄邊界搭配 Lint 強制限制（例如 .hot 禁止配置記憶體），讓規則變物理限制。", risk: "低（須配套 Lint 才有效）",
+      before: "只靠文字提醒 Agent「這裡是效能熱點」。",
+      after: "檔名標上 .hot，由 Lint 禁止在裡面配置記憶體。" },
+    { n: 3, cat: "env", label: "環境硬化", title: "保護驗證迴圈本身（獨立 owner）", layer: "治理", note: "Agent 若能同時改 code、改測試與改 lint 再合併，檢查就不算信任邊界。", risk: "高（正式環境必設）",
+      before: "同一個 Agent 改 code、改測試、改 lint，再自己合併。",
+      after: "檢查設獨立 owner；auth、金流、IaC、CI 檔強制真人審查。" },
+    { n: 4, cat: "ctx", label: "脈絡潔淨", title: "限制無意義的 Markdown 廢檔", layer: "Context", note: "講者認為此問題大致未解；rules 與 skills 建議搭配小型 evals 驗證效果。", risk: "低（避免脈絡稀釋）",
+      before: "放任 Agent 亂生文件，rules／skills 寫完就當有效。",
+      after: "rules／skills 配小型 evals 檢查；亂生文件本身還沒有完整解法。" },
+    { n: 5, cat: "ctx", label: "脈絡潔淨", title: "刪註解前先搬移安全與外部假設", layer: "Context", note: "保留含外部原因 URL 的註解；威脅假設優先改寫成負向測試或 ADR，最後才清冗餘註解。", risk: "中（誤刪會遺失決策理由）",
+      before: "決定禁用註解，就一次全部清光。",
+      after: "威脅假設先搬進負向測試或 ADR，附外部原因 URL 的註解留著。" },
+    { n: 6, cat: "ctx", label: "脈絡潔淨", title: "認清「Code Is Memory」的邊界", layer: "Context", note: "型別強的 repo 能傳遞慣例；但舊系統型別弱時，Agent 學到的是壞慣例。", risk: "中（商業為什麼未必在程式裡）",
+      before: "以為 Agent 讀完整個 repo，就會學到正確慣例。",
+      after: "先補強型別與架構邊界；商業決策的理由另外留紀錄。" },
+    { n: 7, cat: "ver", label: "驗證防線", title: "區分 Side Project 與正式環境 CI", layer: "驗證迴圈", note: "無 CI 自跑檢查只適合個人實驗；正式主分支仍須在不可竄改環境重跑檢查。", risk: "高（避免帶病合併）",
+      before: "把業餘專案「無 CI、自跑檢查就合併」照搬到正式團隊。",
+      after: "正式主分支另跑 CI，在 Agent 改不到的環境重新檢查。" },
+    { n: 8, cat: "ver", label: "驗證防線", title: "形式化驗證只用在穩定且高風險核心", layer: "驗證迴圈", note: "TLA+ 測併發、Lean 證演算法；太早導入像幫未定型的東西灌水泥，且仍須人審 spec。", risk: "中（spec 錯就證明錯的規格）",
+      before: "產品還沒定型就導入，驗證通過便放心。",
+      after: "只驗穩定且高風險的核心，而且團隊裡要有人能審 spec。" },
+    { n: 9, cat: "scale", label: "資源取捨", title: "算總帳：Token 之外還有 CI 與 VM 成本", layer: "Harness", note: "平行跑大量 Cloud Agents 時，要同步控管 CI 佇列、VM 成本與人類審查塞車。", risk: "中（預算與維運門檻）",
+      before: "只看 Token 花費，先把平行 Agent 開滿。",
+      after: "確認 CI 佇列、VM 費用與人工審查撐得住，再增加平行數。" },
+    { n: 10, cat: "scale", label: "資源取捨", title: "自寫相依性前先做安全與維護審查", layer: "治理", note: "加密、認證與複雜 parser 不自寫；自寫元件失去 CVE 通報，需補 SAST 與 fuzzing。", risk: "高（修補責任全歸自己）",
+      before: "想避開上游投毒，連加密、認證都自己寫。",
+      after: "加密、認證、複雜 parser 不自寫；其他自寫元件補 SAST 與 fuzzing。" }
+  ];
+
+  var CATS = [
+    { id: "all", text: "全部" },
+    { id: "env", text: "環境硬化" },
+    { id: "ctx", text: "脈絡潔淨" },
+    { id: "ver", text: "驗證防線" },
+    { id: "scale", text: "資源取捨" }
+  ];
+  var RISKS = [
+    { id: "all", text: "全部" },
+    { id: "high", text: "高風險" },
+    { id: "mid", text: "中風險" },
+    { id: "low", text: "低風險" }
+  ];
+  var RISK_TEXT = { high: "高風險", mid: "中風險", low: "低風險" };
+
+  var LEVELS = [
+    { max: 0, name: "還沒設防", text: "現在全靠人眼盯，先挑一個 AI 重犯超過兩次的錯，寫成 Lint 規則。" },
+    { max: 3, name: "剛起步", text: "擋得住幾種錯，其餘還是得靠人抓；下一步優先補高風險項目。" },
+    { max: 7, name: "有基本防線", text: "不少錯有機會先被機器攔下，接著確認檢查本身不會被 Agent 改掉。" },
+    { max: 10, name: "防線大致完整", text: "接下來顧維護，定期看誤報、CI 排隊時間和人工審查的負擔。" }
+  ];
+
+  var STORE_KEY = "poteto_2026_slop_defense_checked";
+  var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var revealEls = [];
+  var requestSync = function () {};
+
+  function make(tag, cls, text) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  /* 只看開頭那個字：「低（高投報…）」不能被當成高風險 */
+  function riskTier(r) {
+    if (r.indexOf("高") === 0) return "high";
+    if (r.indexOf("中") === 0) return "mid";
+    return "low";
+  }
+
+  function loadChecked() {
+    var out = {};
+    try {
+      var raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+      if (raw && typeof raw === "object") {
+        ITEMS.forEach(function (h) { if (raw[h.n] === true) out[h.n] = true; });
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  /* ---------- 捲動顯影 ---------- */
+  function revealAll() {
+    revealEls.forEach(function (el) { el.classList.add("is-revealed"); });
+  }
+  function revealVisible() {
+    var limit = window.innerHeight * 1.08;
+    revealEls.forEach(function (el) {
+      if (!el.classList.contains("is-revealed") && el.getBoundingClientRect().top < limit) {
+        el.classList.add("is-revealed");
+      }
+    });
+  }
+  function setupReveal() {
+    if (reduceMotion) return;
+    /* 兜底計時器先排好，才加上會隱藏內容的 class */
+    setTimeout(revealAll, 120);
+    setTimeout(revealAll, 900);
+    window.addEventListener("hashchange", revealAll);
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest("a[href^='#']")) revealAll();
+    });
+    revealEls = [].slice.call(document.querySelectorAll(
+      "#main > article > h2, #main > article > section, #main > article > figure, #main > article > .table-scroll"
+    ));
+    revealEls.forEach(function (el) { el.classList.add("dg-reveal"); });
+    revealVisible();
+  }
+
+  /* ---------- 閱讀時間 ---------- */
+  function setupReadtime() {
+    var byline = document.querySelector(".byline");
+    var main = document.getElementById("main");
+    if (!byline || !main || document.querySelector(".dg-readtime")) return;
+    var chars = (main.textContent || "").replace(/\s+/g, "").length;
+    var mins = Math.max(3, Math.round(chars / 420));
+    byline.appendChild(document.createTextNode(" "));
+    byline.appendChild(make("span", "dg-readtime", "閱讀約 " + mins + " 分鐘"));
+  }
+
+  /* ---------- 快速跳轉列 ---------- */
+  function setupFab() {
+    var fab = make("nav");
+    fab.id = "dg-fab";
+    fab.setAttribute("aria-label", "頁面快速跳轉");
+    function jump(el) {
+      revealAll();
+      if (el) el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    }
+    function add(label, fn) {
+      var b = make("button", "", label);
+      b.type = "button";
+      b.addEventListener("click", fn);
+      fab.appendChild(b);
+    }
+    add("防slop表", function () { jump(document.getElementById("habit-explorer")); });
+    add("結論", function () {
+      var hs = document.querySelectorAll("#main h2");
+      for (var i = 0; i < hs.length; i++) {
+        if (hs[i].textContent.indexOf("結論") !== -1) { jump(hs[i]); break; }
+      }
+    });
+    add("頂部", function () {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    });
+    document.body.appendChild(fab);
+    return fab;
+  }
+
+  /* ---------- 進度條、scroll spy、跳轉列顯示時機 ---------- */
+  function setupScroll(fab) {
+    var bar = make("div");
+    bar.id = "dg-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+
+    var targets = [].slice.call(document.querySelectorAll("nav.toc a[href^='#']")).map(function (a) {
+      var id = a.getAttribute("href").slice(1);
+      try { id = decodeURIComponent(id); } catch (e) {}
+      return { a: a, el: id ? document.getElementById(id) : null };
+    }).filter(function (t) { return t.el; });
+
+    var active = null;
+    var lastY = window.pageYOffset || 0;
+    var ticking = false;
+
+    function setActive(next) {
+      if (next === active) return;
+      if (active) {
+        active.a.classList.remove("is-active");
+        active.a.removeAttribute("aria-current");
+      }
+      active = next;
+      active.a.classList.add("is-active");
+      active.a.setAttribute("aria-current", "true");
+      /* 只動導覽列自己的水平捲軸，不碰頁面垂直位置 */
+      var list = active.a.closest("ul");
+      if (list && list.scrollWidth > list.clientWidth) {
+        var ar = active.a.getBoundingClientRect();
+        var lr = list.getBoundingClientRect();
+        list.scrollLeft += ar.left - lr.left - (lr.width - ar.width) / 2;
+      }
+    }
+
+    function sync() {
+      ticking = false;
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      var atEnd = y >= max - 2;
+      bar.style.transform = "scaleX(" + Math.min(1, Math.max(0, y / max)).toFixed(4) + ")";
+
+      if (targets.length) {
+        var next = targets[0];
+        targets.forEach(function (t) {
+          if (t.el.getBoundingClientRect().top <= 120) next = t;
+        });
+        if (atEnd && y > 0) next = targets[targets.length - 1];
+        setActive(next);
+      }
+
+      /* 往下讀時收起，往上捲或到頁尾才出現；寬螢幕的側邊有空間，由 CSS 維持顯示 */
+      fab.classList.toggle("is-top", y < 300);
+      if (atEnd || y < lastY - 4 || fab.contains(document.activeElement)) {
+        fab.classList.remove("is-away");
+      } else if (y > lastY + 4) {
+        fab.classList.add("is-away");
+      }
+      lastY = y;
+      revealVisible();
+    }
+
+    requestSync = function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(sync);
+    };
+    window.addEventListener("scroll", requestSync, { passive: true });
+    window.addEventListener("resize", requestSync);
+    window.addEventListener("load", requestSync);
+    sync();
+  }
+
+  /* ---------- 互動檢核器 ---------- */
+  function findHost() {
+    var host = document.getElementById("habit-explorer");
+    if (host) return host;
+    var hs = document.querySelectorAll("h2");
+    for (var i = 0; i < hs.length; i++) {
+      var text = hs[i].textContent;
+      if (text.indexOf("防 slop 檢核器") !== -1 || text.indexOf("互動檢核") !== -1) {
+        var anchor = hs[i].nextElementSibling;
+        if (!anchor || anchor.tagName === "H2") anchor = hs[i];
+        host = make("div");
+        host.id = "habit-explorer";
+        anchor.parentNode.insertBefore(host, anchor.nextSibling);
+        return host;
+      }
+    }
+    return null;
+  }
+
+  function buildCard(h) {
+    var tier = riskTier(h.risk);
+    var card = make("article", "dg-card");
+    var titleId = "dg-card-title-" + h.n;
+    card.setAttribute("aria-labelledby", titleId);
+
+    var top = make("div", "dg-card-top");
+    top.appendChild(make("span", "dg-card-num", (h.n < 10 ? "0" : "") + h.n));
+    top.appendChild(make("span", "dg-card-tag", h.label + " · " + h.layer));
+    top.appendChild(make("span", "dg-risk dg-risk-" + tier, RISK_TEXT[tier]));
+    card.appendChild(top);
+
+    var title = make("h4", "dg-card-title", h.title);
+    title.id = titleId;
+    card.appendChild(title);
+    card.appendChild(make("p", "dg-card-note", h.note));
+
+    var diff = make("dl", "dg-diff");
+    [["before", "舊做法", h.before], ["after", "硬護欄", h.after]].forEach(function (d) {
+      var row = make("div", "dg-diff-" + d[0]);
+      row.appendChild(make("dt", "", d[1]));
+      row.appendChild(make("dd", "", d[2]));
+      diff.appendChild(row);
+    });
+    card.appendChild(diff);
+    card.appendChild(make("p", "dg-card-risk", "風險提醒：" + h.risk));
+
+    var label = make("label", "dg-check");
+    var cb = make("input");
+    cb.type = "checkbox";
+    cb.setAttribute("aria-label", "我已實踐這項護欄：" + h.title);
+    label.appendChild(cb);
+    label.appendChild(make("span", "", "我已實踐這項護欄"));
+    card.appendChild(label);
+
+    return { h: h, tier: tier, card: card, cb: cb };
+  }
+
+  function buildFilter(caption, options, onPick) {
+    var row = make("div", "dg-filter");
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "依" + caption + "篩選");
+    row.appendChild(make("span", "dg-filter-label", caption));
+    var wrap = make("div", "dg-tabs");
+    var buttons = options.map(function (o) {
+      var b = make("button", "dg-tab");
+      b.type = "button";
+      b.appendChild(make("span", "", o.text));
+      var count = make("span", "dg-tab-count");
+      b.appendChild(count);
+      b.addEventListener("click", function () { onPick(o.id); });
+      wrap.appendChild(b);
+      return { id: o.id, btn: b, count: count };
+    });
+    row.appendChild(wrap);
+    return { row: row, buttons: buttons };
+  }
+
+  function mountExplorer() {
+    var host = findHost();
+    if (!host) return;
+    host.textContent = "";
+    host.classList.add("dg-explorer");
+    host.setAttribute("role", "region");
+    host.setAttribute("aria-labelledby", "dg-explorer-title");
+
+    var checked = loadChecked();
+    var cat = "all";
+    var risk = "all";
+
+    var head = make("div", "dg-explorer-head");
+    var title = make("h3", "dg-explorer-title", "10 項 AI 寫碼防 slop 護欄");
+    title.id = "dg-explorer-title";
+    var score = make("p", "dg-explorer-score");
+    score.setAttribute("role", "status");
+    head.appendChild(title);
+    head.appendChild(score);
+
+    var segbar = make("div", "dg-segbar");
+    segbar.setAttribute("aria-hidden", "true");
+    var segs = ITEMS.map(function () {
+      return segbar.appendChild(make("span", "dg-seg"));
+    });
+
+    var diag = make("p", "dg-diagnosis");
+    diag.setAttribute("aria-live", "polite");
+    var diagName = make("strong");
+    var diagText = make("span");
+    diag.appendChild(diagName);
+    diag.appendChild(diagText);
+
+    var catFilter = buildFilter("分類", CATS, function (id) { cat = id; applyFilter(); });
+    var riskFilter = buildFilter("風險", RISKS, function (id) { risk = id; applyFilter(); });
+
+    var bar = make("div", "dg-actions");
+    var shown = make("p", "dg-shown");
+    shown.setAttribute("role", "status");
+    var viewBtn = make("button", "dg-act", "精簡清單");
+    viewBtn.type = "button";
+    viewBtn.setAttribute("aria-pressed", "false");
+    var resetBtn = make("button", "dg-act", "重設勾選");
+    resetBtn.type = "button";
+    bar.appendChild(shown);
+    bar.appendChild(viewBtn);
+    bar.appendChild(resetBtn);
+
+    var grid = make("div", "dg-grid");
+    var cards = ITEMS.map(function (h) {
+      var c = buildCard(h);
+      c.cb.checked = !!checked[h.n];
+      c.cb.addEventListener("change", function () {
+        if (c.cb.checked) checked[h.n] = true;
+        else delete checked[h.n];
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(checked)); } catch (e) {}
+        updateScore();
+      });
+      grid.appendChild(c.card);
+      return c;
+    });
+
+    var empty = make("div", "dg-empty");
+    empty.appendChild(make("p", "", "這個分類裡沒有符合該風險層級的護欄。"));
+    var clearBtn = make("button", "dg-act", "清除篩選");
+    clearBtn.type = "button";
+    clearBtn.addEventListener("click", function () {
+      cat = "all";
+      risk = "all";
+      applyFilter();
+      catFilter.buttons[0].btn.focus();
+    });
+    empty.appendChild(clearBtn);
+
+    /* 進度與診斷一律以全部 10 項計算，不受篩選影響 */
+    function updateScore() {
+      var done = 0;
+      cards.forEach(function (c) {
+        var on = !!checked[c.h.n];
+        if (on) done++;
+        c.card.classList.toggle("is-done", on);
+      });
+      segs.forEach(function (s, i) { s.classList.toggle("is-done", i < done); });
+      score.textContent = "已實踐 " + done + " / " + ITEMS.length + " 項";
+      var level = LEVELS.filter(function (l) { return done <= l.max; })[0];
+      if (diagName.textContent !== level.name) {
+        diagName.textContent = level.name;
+        diagText.textContent = level.text;
+      }
+    }
+
+    function countFor(c, r) {
+      return cards.filter(function (x) {
+        return (c === "all" || x.h.cat === c) && (r === "all" || x.tier === r);
+      }).length;
+    }
+
+    function applyFilter() {
+      cards.forEach(function (c) {
+        c.card.hidden = !((cat === "all" || c.h.cat === cat) && (risk === "all" || c.tier === risk));
+      });
+      catFilter.buttons.forEach(function (b) {
+        b.btn.setAttribute("aria-pressed", b.id === cat ? "true" : "false");
+        b.count.textContent = countFor(b.id, risk);
+      });
+      riskFilter.buttons.forEach(function (b) {
+        b.btn.setAttribute("aria-pressed", b.id === risk ? "true" : "false");
+        b.count.textContent = countFor(cat, b.id);
+      });
+      var n = countFor(cat, risk);
+      shown.textContent = "顯示 " + n + " / " + ITEMS.length + " 項";
+      empty.hidden = n > 0;
+      requestSync();
+    }
+
+    viewBtn.addEventListener("click", function () {
+      var on = grid.classList.toggle("is-list");
+      viewBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      requestSync();
+    });
+    resetBtn.addEventListener("click", function () {
+      checked = {};
+      cards.forEach(function (c) { c.cb.checked = false; });
+      try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+      updateScore();
+    });
+
+    [head, segbar, diag, catFilter.row, riskFilter.row, bar, grid, empty,
+      make("p", "dg-source", "對照內容整理自本文，部分屬本文評估，不全是講者主張。勾選只存在這台裝置的瀏覽器。")
+    ].forEach(function (el) { host.appendChild(el); });
+
+    updateScore();
+    applyFilter();
+  }
+
+  function init() {
+    setupReveal();
+    setupReadtime();
+    mountExplorer();
+    setupScroll(setupFab());
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+</body>
+</html>

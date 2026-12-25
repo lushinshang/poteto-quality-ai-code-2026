@@ -1,0 +1,275 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="hero-t hero-d">
+  <title id="hero-t">環境硬化：未驗證的程式碼通過三道閘門後成為穩定架構</title>
+  <desc id="hero-d">左側是傾斜散亂、帶橘色警示描邊的程式碼碎片，依序通過型別篩網、確定性 Lint 平行軌與形式化驗證鎖定環，在右側收斂為對齊座標格的模組化架構。</desc>
+  <defs>
+    <style>
+      .hero-f, .hero-g, .hero-r, .hero-m { opacity: 1; animation-duration: 0.6s; animation-timing-function: cubic-bezier(.2,.7,.2,1); animation-fill-mode: both; }
+      .hero-f { animation-name: hero-drift; }
+      .hero-g { animation-name: hero-fade; }
+      .hero-r { animation-name: hero-lock; animation-duration: 0.9s; }
+      .hero-m { animation-name: hero-seat; }
+      .hero-d1 { animation-delay: 0.1s; }
+      .hero-d2 { animation-delay: 0.2s; }
+      .hero-d3 { animation-delay: 0.35s; }
+      .hero-d4 { animation-delay: 0.5s; }
+      .hero-d5 { animation-delay: 0.7s; }
+      .hero-d6 { animation-delay: 0.9s; }
+      .hero-d7 { animation-delay: 1s; }
+      .hero-d8 { animation-delay: 1.1s; }
+      .hero-d9 { animation-delay: 1.2s; }
+      /* 模組等脈衝抵達才就位 */
+      .hero-m { animation-duration: 0.45s; }
+      .hero-m.hero-d6 { animation-delay: 1.2s; }
+      .hero-m.hero-d7 { animation-delay: 1.25s; }
+      .hero-m.hero-d8 { animation-delay: 1.3s; }
+      .hero-m.hero-d9 { animation-delay: 1.35s; }
+      /* 描亮脈衝：靜止時整段藏在路徑外，只靠 dashoffset 由左到右掃過一次 */
+      .hero-p { fill: none; stroke-width: 6; animation-timing-function: linear; animation-fill-mode: both; }
+      .hero-p1 { stroke-dasharray: 120 500; stroke-dashoffset: 740; animation-name: hero-flow1; animation-duration: 0.7s; animation-delay: 0.35s; }
+      .hero-p2 { stroke-dasharray: 140 600; stroke-dashoffset: 880; animation-name: hero-flow2; animation-duration: 0.5s; animation-delay: 0.8s; }
+      .hero-p3 { stroke-dasharray: 60 200; stroke-dashoffset: 320; animation-name: hero-flow3; animation-duration: 0.5s; animation-delay: 1.15s; }
+      .hero-p4 { stroke-dasharray: 60 200; stroke-dashoffset: 320; animation-name: hero-flow4; animation-duration: 0.27s; animation-delay: 1.38s; }
+      @keyframes hero-flow1 { from { stroke-dashoffset: 740; } to { stroke-dashoffset: 318; } }
+      @keyframes hero-flow2 { from { stroke-dashoffset: 880; } to { stroke-dashoffset: 237; } }
+      @keyframes hero-flow3 { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 138; } }
+      @keyframes hero-flow4 { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 221; } }
+      @keyframes hero-drift { from { opacity: .35; transform: translate(-14px, 6px); } to { opacity: 1; transform: none; } }
+      @keyframes hero-fade { from { opacity: .35; } to { opacity: 1; } }
+      @keyframes hero-lock { from { opacity: .35; transform: rotate(-60deg); } to { opacity: 1; transform: none; } }
+      @keyframes hero-seat { from { opacity: .35; transform: translate(16px, 0); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .hero-f, .hero-g, .hero-r, .hero-m { animation: none !important; opacity: 1 !important; transform: none !important; }
+        .hero-p { animation: none !important; }
+      }
+    </style>
+    <pattern id="hero-grid" y="12" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#e2e6ec" stroke-width="1"/>
+    </pattern>
+    <pattern id="hero-grid5" y="12" width="120" height="120" patternUnits="userSpaceOnUse">
+      <path d="M120 0H0V120" fill="none" stroke="#d4d9e1" stroke-width="1"/>
+    </pattern>
+    <pattern id="hero-mesh" x="300" y="336" width="10" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 0L10 12M10 0L0 12" fill="none" stroke="#1e646e" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="hero-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 0V7" stroke="#b54712" stroke-width="1.4"/>
+    </pattern>
+
+    <linearGradient id="hero-pg" gradientUnits="userSpaceOnUse" x1="300" y1="0" x2="602" y2="0">
+      <stop offset=".1" stop-color="#b54712"/><stop offset=".2" stop-color="#1e646e"/><stop offset=".55" stop-color="#1e646e"/><stop offset=".7" stop-color="#1d4e78"/>
+    </linearGradient>
+
+    <!-- 碎片：大、中、小 -->
+    <g id="hero-fa">
+      <rect x="-50" y="-34" width="100" height="68" fill="#fbfaf7" stroke="#b54712" stroke-width="2"/>
+      <path d="M-50 -20H50" stroke="#b54712" stroke-width="1.2"/>
+      <path d="M-43 -27h5M-34 -27h5" stroke="#b54712" stroke-width="4"/>
+      <path d="M-40 -8H-12M-30 4H22M-30 16H4M-40 26H-24" stroke="#161d2b" stroke-width="3.5"/>
+      <path d="M-6 -8H30M10 16H34" stroke="#b54712" stroke-width="3.5"/>
+    </g>
+    <g id="hero-fb">
+      <rect x="-37" y="-24" width="74" height="48" fill="#fdf1ea" stroke="#b54712" stroke-width="1.8" stroke-dasharray="7 4"/>
+      <path d="M-27 -11H-4M-18 1H20M-18 13H2" stroke="#2d6a9f" stroke-width="3.2"/>
+      <path d="M3 -11H22" stroke="#b54712" stroke-width="3.2"/>
+    </g>
+    <g id="hero-fc">
+      <rect x="-13" y="-13" width="26" height="26" fill="#fbfaf7"/>
+      <rect x="-13" y="-13" width="26" height="26" fill="url(#hero-hatch)" stroke="#b54712" stroke-width="1.8"/>
+    </g>
+    <g id="hero-warn">
+      <path d="M0 -13L13 10H-13Z" fill="#b54712" stroke="#fbfaf7" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M0 -5V3M0 5.6V7.4" stroke="#fbfaf7" stroke-width="2.2"/>
+    </g>
+    <g id="hero-cross" fill="none" stroke="#1d4e78" stroke-width="1.2">
+      <circle r="7"/>
+      <path d="M-14 0H14M0 -14V14"/>
+    </g>
+    <path id="hero-lug" d="M-13 -131H13L9 -113H-9Z"/>
+  </defs>
+
+  <!-- 描圖紙、網格、圖框 -->
+  <rect width="1200" height="675" fill="#f6f5f0"/>
+  <rect x="24" y="24" width="1152" height="627" fill="#fbfaf7"/>
+  <rect x="24" y="24" width="1152" height="627" fill="url(#hero-grid)"/>
+  <rect x="24" y="24" width="1152" height="627" fill="url(#hero-grid5)"/>
+  <rect x="24" y="24" width="1152" height="627" fill="none" stroke="#1d4e78" stroke-width="1.4"/>
+
+  <!-- 邊緣刻度尺 -->
+  <g fill="none" stroke="#1d4e78">
+    <path d="M24 28H1176M24 647H1176" stroke-width="7" stroke-dasharray="1 11"/>
+    <path d="M24 31H1176M24 644H1176" stroke-width="13" stroke-dasharray="1.4 118.6"/>
+    <path d="M28 36V651M1172 36V651" stroke-width="7" stroke-dasharray="1 11"/>
+    <path d="M31 36V651M1169 36V651" stroke-width="13" stroke-dasharray="1.4 118.6"/>
+  </g>
+
+  <!-- 中心線與十字準星 -->
+  <g fill="none" stroke="#2d6a9f" stroke-width="1" stroke-dasharray="18 5 3 5">
+    <path d="M44 336H1156"/>
+    <path d="M672 60V612"/>
+  </g>
+  <use href="#hero-cross" x="72" y="72"/>
+  <use href="#hero-cross" x="1128" y="72"/>
+  <use href="#hero-cross" x="72" y="604"/>
+  <use href="#hero-cross" x="1128" y="604"/>
+
+  <!-- 糾纏的未驗證路徑 -->
+  <g class="hero-g" fill="none" stroke="#b54712" stroke-width="1.5">
+    <path d="M118 150C230 90 190 330 300 192"/>
+    <path d="M92 262C190 170 210 420 300 240"/>
+    <path d="M205 212C300 260 170 400 300 288"/>
+    <path d="M150 350C230 420 220 250 300 336"/>
+    <path d="M96 446C230 500 190 230 300 384"/>
+    <path d="M212 520C120 380 260 340 300 432"/>
+    <path d="M118 540C220 600 200 400 300 480"/>
+    <path d="M60 350C120 250 160 520 236 412" stroke-dasharray="5 4"/>
+    <path d="M160 100C90 200 260 240 236 318" stroke-dasharray="5 4"/>
+  </g>
+
+  <!-- 左：散亂碎片（外層做動畫、內層固定傾角） -->
+  <g class="hero-f">
+    <g transform="translate(120 152) rotate(-17)"><use href="#hero-fa"/></g>
+    <g transform="translate(236 118) rotate(24)"><use href="#hero-fc"/></g>
+    <g transform="translate(64 214) rotate(38)"><use href="#hero-fc"/></g>
+  </g>
+  <g class="hero-f hero-d1">
+    <g transform="translate(106 280) rotate(26)"><use href="#hero-fb"/></g>
+    <g transform="translate(214 222) rotate(13)"><use href="#hero-fa"/></g>
+    <g transform="translate(66 356) rotate(-24)"><use href="#hero-fc"/></g>
+  </g>
+  <g class="hero-f hero-d2">
+    <g transform="translate(238 326) rotate(-31)"><use href="#hero-fb"/></g>
+    <g transform="translate(148 372) rotate(-9)"><use href="#hero-fa"/></g>
+    <g transform="translate(248 408) rotate(17)"><use href="#hero-fc"/></g>
+  </g>
+  <g class="hero-f hero-d3">
+    <g transform="translate(104 470) rotate(20)"><use href="#hero-fa"/></g>
+    <g transform="translate(222 498) rotate(-22)"><use href="#hero-fa"/></g>
+    <g transform="translate(142 560) rotate(9)"><use href="#hero-fb"/></g>
+    <g transform="translate(262 566) rotate(41)"><use href="#hero-fc"/></g>
+    <use href="#hero-warn" x="164" y="120"/>
+    <use href="#hero-warn" x="102" y="408"/>
+    <use href="#hero-warn" x="262" y="460"/>
+  </g>
+
+  <!-- 閘門一：型別篩網 -->
+  <g class="hero-g hero-d3">
+    <rect x="300" y="108" width="40" height="456" fill="#fbfaf7"/>
+    <rect x="300" y="108" width="40" height="456" fill="url(#hero-mesh)" stroke="#1e646e" stroke-width="2.5"/>
+    <path d="M292 100H348V112H292ZM292 560H348V572H292Z" fill="#1e646e"/>
+    <path d="M340 192H372M340 240H372M340 288H372M340 336H372M340 384H372M340 432H372M340 480H372" stroke="#1e646e" stroke-width="2"/>
+    <g fill="#fbfaf7" stroke="#1e646e" stroke-width="2">
+      <circle cx="340" cy="192" r="4.5"/><circle cx="340" cy="240" r="4.5"/><circle cx="340" cy="288" r="4.5"/><circle cx="340" cy="336" r="4.5"/><circle cx="340" cy="384" r="4.5"/><circle cx="340" cy="432" r="4.5"/><circle cx="340" cy="480" r="4.5"/>
+    </g>
+  </g>
+
+  <!-- 閘門二：確定性 Lint 平行軌 -->
+  <g class="hero-g hero-d4">
+    <rect x="372" y="156" width="108" height="360" fill="#f6f5f0"/>
+    <g stroke="#2d6a9f" stroke-width="1.5">
+      <path d="M372 185H480M372 199H480M372 233H480M372 247H480M372 281H480M372 295H480M372 329H480M372 343H480M372 377H480M372 391H480M372 425H480M372 439H480M372 473H480M372 487H480"/>
+    </g>
+    <path d="M480 192H602M480 240H544M480 288H519M480 336H512M480 384H519M480 432H544M480 480H602" stroke="#2d6a9f" stroke-width="2"/>
+    <g fill="#2d6a9f">
+      <rect x="388" y="188" width="30" height="8"/><rect x="400" y="236" width="30" height="8"/><rect x="412" y="284" width="30" height="8"/><rect x="424" y="332" width="30" height="8"/><rect x="412" y="380" width="30" height="8"/><rect x="400" y="428" width="30" height="8"/><rect x="388" y="476" width="30" height="8"/>
+    </g>
+    <path d="M368 144H376V528H368ZM476 144H484V528H476Z" fill="#1d4e78"/>
+    <path d="M362 144H382M470 144H490M362 528H382M470 528H490" stroke="#1d4e78" stroke-width="3"/>
+  </g>
+
+  <!-- 描亮脈衝：篩網 → 平行軌 → 驗證環 -->
+  <g stroke="url(#hero-pg)">
+    <path class="hero-p hero-p1" d="M300 192H602"/>
+    <path class="hero-p hero-p1" d="M300 240H544"/>
+    <path class="hero-p hero-p1" d="M300 288H519"/>
+    <path class="hero-p hero-p1" d="M300 336H512"/>
+    <path class="hero-p hero-p1" d="M300 384H519"/>
+    <path class="hero-p hero-p1" d="M300 432H544"/>
+    <path class="hero-p hero-p1" d="M300 480H602"/>
+  </g>
+
+  <!-- 閘門三：形式化驗證鎖定環 -->
+  <g transform="translate(672 336)">
+    <g class="hero-g hero-d4" fill="none">
+      <circle r="204" stroke="#2d6a9f" stroke-width="1" stroke-dasharray="3 6"/>
+      <circle r="160" fill="#fbfaf7" stroke="#1d4e78" stroke-width="3"/>
+      <circle r="150" stroke="#1d4e78" stroke-width="12" pathLength="360" stroke-dasharray="0.5 2.5" stroke-dashoffset="0.25"/>
+      <circle r="150" stroke="#161d2b" stroke-width="18" pathLength="360" stroke-dasharray="0.9 29.1" stroke-dashoffset="0.45"/>
+      <circle r="134" stroke="#1d4e78" stroke-width="1.4"/>
+    </g>
+    <g stroke="#2d6a9f">
+      <path class="hero-p hero-p2" d="M-160 0A160 160 0 0 1 160 0"/>
+      <path class="hero-p hero-p2" d="M-160 0A160 160 0 0 0 160 0"/>
+    </g>
+    <g class="hero-r hero-d5">
+      <circle r="103" fill="none" stroke="#1d4e78" stroke-width="20"/>
+      <g fill="#1d4e78">
+        <use href="#hero-lug"/>
+        <use href="#hero-lug" transform="rotate(60)"/>
+        <use href="#hero-lug" transform="rotate(120)"/>
+        <use href="#hero-lug" transform="rotate(180)"/>
+        <use href="#hero-lug" transform="rotate(240)"/>
+        <use href="#hero-lug" transform="rotate(300)"/>
+      </g>
+      <g fill="#fbfaf7">
+        <circle cy="-103" r="4"/><circle cy="103" r="4"/>
+        <circle cx="89.2" cy="-51.5" r="4"/><circle cx="89.2" cy="51.5" r="4"/>
+        <circle cx="-89.2" cy="-51.5" r="4"/><circle cx="-89.2" cy="51.5" r="4"/>
+      </g>
+      <circle r="84" fill="#fbfaf7" stroke="#161d2b" stroke-width="1.4"/>
+      <path d="M0 -70L60.6 -35V35L0 70L-60.6 35V-35Z" fill="#163d5e"/>
+      <path d="M0 -59L51.1 -29.5V29.5L0 59L-51.1 29.5V-29.5Z" fill="none" stroke="#d4d9e1" stroke-width="1.2"/>
+    </g>
+    <path class="hero-g hero-d6" d="M-25 2L-7 20L27 -17" fill="none" stroke="#fbfaf7" stroke-width="9"/>
+  </g>
+
+  <!-- 右：對齊座標格的模組架構 -->
+  <g class="hero-g hero-d6">
+    <path d="M742 192H864M825 288H864M825 384H864M742 480H864" stroke="#1d4e78" stroke-width="2.5"/>
+    <g fill="#1d4e78"><circle cx="742" cy="192" r="5"/><circle cx="825" cy="288" r="5"/><circle cx="825" cy="384" r="5"/><circle cx="742" cy="480" r="5"/></g>
+    <g fill="#fbfaf7" stroke="#2d6a9f" stroke-width="2"><circle cx="602" cy="192" r="4.5"/><circle cx="544" cy="240" r="4.5"/><circle cx="519" cy="288" r="4.5"/><circle cx="512" cy="336" r="4.5"/><circle cx="519" cy="384" r="4.5"/><circle cx="544" cy="432" r="4.5"/><circle cx="602" cy="480" r="4.5"/></g>
+    <path d="M900 228V252M996 228V252M1092 228V252M900 324V348M996 324V348M1092 324V348M900 420V444M996 420V444M1092 420V444M936 192H960M936 288H960M1032 288H1056M1032 384H1056" stroke="#1d4e78" stroke-width="2.5"/>
+  </g>
+  <!-- 描亮脈衝：驗證環 → 模組 -->
+  <g stroke="#1e646e">
+    <path class="hero-p hero-p3" d="M742 192H864"/>
+    <path class="hero-p hero-p4" d="M825 288H864"/>
+    <path class="hero-p hero-p4" d="M825 384H864"/>
+    <path class="hero-p hero-p3" d="M742 480H864"/>
+  </g>
+  <g class="hero-m hero-d9">
+    <rect x="864" y="156" width="72" height="72" fill="#fbfaf7" stroke="#1d4e78" stroke-width="2.5"/>
+    <path d="M876 180H912M876 192H924M876 204H900" stroke="#2d6a9f" stroke-width="3.5"/>
+    <rect x="960" y="156" width="168" height="72" fill="#2d6a9f" stroke="#1d4e78" stroke-width="2.5"/>
+    <path d="M972 180H1032M972 192H1056M972 204H1008" stroke="#fbfaf7" stroke-width="3.5"/>
+    <path d="M1089 192L1097 200L1112 183" fill="none" stroke="#fbfaf7" stroke-width="4"/>
+  </g>
+  <g class="hero-m hero-d8">
+    <rect x="864" y="252" width="72" height="72" fill="#1e646e" stroke="#1e646e" stroke-width="2.5"/>
+    <path d="M876 276H912M876 288H924M876 300H900" stroke="#fbfaf7" stroke-width="3.5"/>
+    <rect x="960" y="252" width="72" height="72" fill="#fbfaf7" stroke="#1d4e78" stroke-width="2.5"/>
+    <path d="M972 276H1008M972 288H1020M972 300H996" stroke="#2d6a9f" stroke-width="3.5"/>
+    <rect x="1056" y="252" width="72" height="72" fill="#fbfaf7" stroke="#1d4e78" stroke-width="2.5"/>
+    <path d="M1068 276H1104M1068 288H1116M1068 300H1092" stroke="#2d6a9f" stroke-width="3.5"/>
+  </g>
+  <g class="hero-m hero-d7">
+    <rect x="864" y="348" width="168" height="72" fill="#1d4e78" stroke="#1d4e78" stroke-width="2.5"/>
+    <path d="M876 372H936M876 384H960M876 396H912" stroke="#fbfaf7" stroke-width="3.5"/>
+    <path d="M993 384L1001 392L1016 375" fill="none" stroke="#fbfaf7" stroke-width="4"/>
+    <rect x="1056" y="348" width="72" height="72" fill="#fbfaf7" stroke="#1d4e78" stroke-width="2.5"/>
+    <path d="M1068 372H1104M1068 384H1116M1068 396H1092" stroke="#2d6a9f" stroke-width="3.5"/>
+  </g>
+  <g class="hero-m hero-d6">
+    <rect x="864" y="444" width="264" height="72" fill="#161d2b" stroke="#161d2b" stroke-width="2.5"/>
+    <path d="M876 468H960M876 480H1008M876 492H936" stroke="#d4d9e1" stroke-width="3.5"/>
+    <path d="M1089 480L1097 488L1112 471" fill="none" stroke="#fbfaf7" stroke-width="4"/>
+    <path d="M852 528H1140" stroke="#161d2b" stroke-width="3"/>
+  </g>
+
+  <!-- 尺寸標線 -->
+  <g fill="none" stroke="#1d4e78" stroke-width="1.2">
+    <path d="M300 596H480M512 596H832M864 596H1092"/>
+    <path d="M300 588V604M480 588V604M512 588V604M832 588V604M864 588V604M1092 588V604"/>
+    <path d="M296 600L304 592M476 600L484 592M508 600L516 592M828 600L836 592M860 600L868 592M1088 600L1096 592" stroke-width="2"/>
+    <path d="M1148 156V516M1142 156H1154M1142 228H1154M1142 252H1154M1142 324H1154M1142 348H1154M1142 420H1154M1142 444H1154M1142 516H1154"/>
+  </g>
+</svg>

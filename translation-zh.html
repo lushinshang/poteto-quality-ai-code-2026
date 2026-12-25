@@ -1,0 +1,1473 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230f7b6c%27/%3E%3Cpath d=%27M12 46 26 30l8 8 18-22%27 stroke=%27white%27 stroke-width=%277%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<title>Poteto&#x27;s secret to quality AI Code（非官方繁中譯文）</title>
+<meta name="description" content="Syntax 訪談 Lauren Tan（@poteto）《Poteto&#x27;s secret to quality AI Code》（2026-12-16）全文繁體中文譯本，附 YouTube 時間戳。">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="Poteto&#x27;s secret to quality AI Code（非官方繁中譯文）">
+<meta property="og:description" content="Syntax 訪談 Lauren Tan（@poteto）《Poteto&#x27;s secret to quality AI Code》（2026-12-16）全文繁體中文譯本，附 YouTube 時間戳。">
+<meta property="og:image" content="https://lushinshang.github.io/poteto-quality-ai-code-2026/images/og-hero.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="從雜亂未驗證的程式碼碎片，經過型別約束、確定性 Lint 與形式化驗證三道關卡收斂成穩固架構的藍圖插畫">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Poteto&#x27;s secret to quality AI Code（非官方繁中譯文）">
+<meta name="twitter:description" content="Syntax 訪談 Lauren Tan（@poteto）《Poteto&#x27;s secret to quality AI Code》（2026-12-16）全文繁體中文譯本，附 YouTube 時間戳。">
+<meta name="twitter:image" content="https://lushinshang.github.io/poteto-quality-ai-code-2026/images/og-hero.jpg">
+<meta property="og:url" content="https://lushinshang.github.io/poteto-quality-ai-code-2026/translation-zh.html">
+<style>
+:root{
+  --bg:#f9f7f4; --surface:#fffdf9; --ink:#1a1a1a; --muted:#5f5b54; --line:#e4dfd6;
+  --accent:#0f7b6c; --accent-ink:#0b5c51; --note:#f0ebe1; --code:#ece6d8; --link:#1f5f99;
+  --card:#fff6e8; --card-line:#e8c99a; --shadow:0 6px 24px rgba(40,30,10,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1b1a18; --surface:#26241f; --ink:#ece8de; --muted:#aaa497; --line:#3a3730;
+    --accent:#4fc1ad; --accent-ink:#7fd6c6; --note:#2f2c25; --code:#33302a; --link:#8fbde8;
+    --card:#2d2820; --card-line:#5b4a30; --shadow:0 6px 24px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;
+  font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;padding:8px 14px;z-index:300}
+.skip:focus{left:8px;top:8px}
+nav.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc ul{list-style:none;margin:0 auto;padding:0 16px;max-width:1120px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;
+  white-space:nowrap;-webkit-overflow-scrolling:touch;min-height:52px;align-items:center}
+nav.toc ul::-webkit-scrollbar{display:none}
+nav.toc a{display:inline-block;padding:8px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:14px;min-height:36px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--note);color:var(--ink)}
+a{color:var(--link);overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.page{max-width:1120px;margin:0 auto;padding:0 20px 80px}
+header.hero{padding:56px 0 8px;text-align:center}
+.eyebrow{margin:0 0 8px;color:var(--accent-ink);font-weight:700;letter-spacing:0;font-size:14px}
+h1{margin:0 auto 14px;max-width:820px;font-size:clamp(1.7rem,1.2rem + 2vw,2.6rem);line-height:1.3;text-wrap:balance}
+.byline{margin:0 0 6px;color:var(--muted);font-size:14px}
+.video-link{margin:0 0 28px;font-size:14px}
+figure{margin:32px 0}
+figure img{display:block;width:100%;height:auto;aspect-ratio:var(--ar-d,16/9);object-fit:contain;border-radius:12px;
+  box-shadow:var(--shadow);background:var(--surface);cursor:zoom-in}
+@media (max-width:640px){figure picture img{aspect-ratio:var(--ar-m,9/16)}}
+@media (max-width:640px){figure.hero-figure picture img{max-width:300px;margin:0 auto}}
+figure.hero-figure{max-width:720px;margin-left:auto;margin-right:auto}
+hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+p.figcap{margin:-18px auto 1.4em;text-align:center;font-size:14px;color:var(--muted)}
+figcaption{margin:10px auto 0;max-width:720px;font-size:14px;line-height:1.55;color:var(--muted);text-align:center}
+article{max-width:720px;margin:0 auto}
+article figure.section-figure{margin-left:50%;transform:translateX(-50%);width:min(860px,calc(100vw - 32px))}
+h2{margin:56px 0 12px;font-size:1.55rem;line-height:1.4;scroll-margin-top:72px;text-wrap:balance;
+  border-left:5px solid var(--accent);padding-left:14px;margin-left:-19px}
+h3{margin:36px 0 8px;font-size:1.2rem;line-height:1.45}
+p{margin:0 0 1.1em}
+ul,ol{margin:0 0 1.2em;padding-left:1.4em}
+li{margin:.35em 0}
+strong{font-weight:700}
+code{background:var(--code);padding:.1em .4em;border-radius:5px;font:0.9em ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-word}
+section.summary-card{background:var(--card);border:1px solid var(--card-line);border-radius:14px;padding:6px 22px 10px;margin:24px 0 8px;box-shadow:var(--shadow)}
+section.summary-card h2{margin:14px 0 8px;font-size:1.2rem;border-left:0;padding-left:0;margin-left:0}
+section.summary-card p{margin:0 0 .8em;font-size:16.5px}
+ol.takeaways{padding-left:1.6em}
+ol.takeaways li{margin:.8em 0;padding-left:.2em}
+ol.takeaways li::marker{color:var(--accent-ink);font-weight:700}
+ul.sources li{overflow-wrap:anywhere}
+aside.note{background:var(--note);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:0 0 1.6em;font-size:15px;color:var(--ink)}
+aside.note p,aside.note ul{margin:0 0 .6em}
+aside.note ul{padding-left:1.3em}
+figure.diagram{margin:28px 0}
+.mermaid-scroll{overflow-x:auto;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;-webkit-overflow-scrolling:touch}
+.mermaid-scroll pre{margin:0;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;color:var(--ink)}
+.mermaid-scroll svg{display:block;margin:0 auto;height:auto;max-width:100%}
+.table-scroll{overflow-x:auto;margin:0 0 1.6em;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.table-scroll table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px;line-height:1.55}
+.table-scroll th,.table-scroll td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.table-scroll th{background:var(--note);font-weight:700}
+.table-scroll tr:last-child td{border-bottom:0}
+.table-scroll td.k{font-weight:600;white-space:nowrap}
+.table-scroll td.nw{white-space:nowrap}
+.table-scroll.wide{margin-left:50%;transform:translateX(-50%);width:min(1040px,calc(100vw - 32px))}
+@media (max-width:640px){.table-scroll.wide{margin-left:0;transform:none;width:auto}}
+@media (max-width:640px){
+  .table-scroll{overflow-x:visible}
+  .table-scroll table{min-width:0}
+  .table-scroll thead{position:absolute;left:-9999px}
+  .table-scroll tr,.table-scroll td{display:block}
+  .table-scroll tr{padding:10px 12px;border-bottom:1px solid var(--line)}
+  .table-scroll tr:last-child{border-bottom:0}
+  .table-scroll td{padding:2px 0;border:0}
+  .table-scroll td.k{color:var(--accent-ink);white-space:normal}
+  .table-scroll td.nw{white-space:normal}
+  .table-scroll td::before{content:attr(data-label) "：";font-weight:700;color:var(--muted);font-size:13px}
+}
+
+p.lede{margin:0 auto 10px;max-width:760px;color:var(--muted);font-size:16px;line-height:1.65}
+footer{max-width:720px;margin:64px auto 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.lightbox{display:none;position:fixed;inset:0;z-index:200;background:rgba(20,18,14,.9);align-items:center;justify-content:center;padding:24px}
+.lightbox.is-open{display:flex}
+.lightbox img{max-width:96vw;max-height:90vh;width:auto;height:auto;border-radius:8px;box-shadow:0 12px 48px rgba(0,0,0,.5);background:#fff}
+.lightbox button{position:absolute;top:14px;right:14px;min-width:44px;min-height:44px;padding:8px 14px;border:0;border-radius:999px;
+  background:#fff;color:#222;font-size:15px;cursor:pointer}
+@media (max-width:760px){
+  h2{margin-left:0;border-left:0;padding-left:0;border-top:3px solid var(--accent);padding-top:10px}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .page{padding:0 16px 64px}
+  header.hero{padding-top:36px}
+  h2{font-size:1.35rem}
+  section.summary-card{padding:4px 16px 8px}
+}
+</style>
+<style data-theme>
+/* theme: blueprint */
+:root{--bg:#f6f5f0;--surface:#fbfaf7;--ink:#161d2b;--muted:#475266;--line:#d4d9e1;--accent:#1d4e78;--accent-ink:#163d5e;--note:#edf2f7;--code:#e6ebf1;--link:#1a5386;--card:#fdf6ef;--card-line:#dfb499;--shadow:0 12px 32px -12px rgba(22,29,43,.14);--th-signal:#b54712;--th-on-accent:#ffffff;--th-font-body:"PingFang TC","Noto Sans TC","Hiragino Sans","Microsoft JhengHei",system-ui,-apple-system,sans-serif;--th-font-display:"PingFang TC","Noto Sans TC","Hiragino Sans","Microsoft JhengHei",system-ui,-apple-system,sans-serif;--th-font-mono:ui-monospace,"SFMono-Regular",Menlo,Monaco,Consolas,"Liberation Mono",monospace;--th-radius:3px;--th-radius-card:4px;--th-radius-note:4px;--th-radius-code:2px;--th-h2-bar-w:3px;--th-h1-size:clamp(1.72rem,1.15rem + 2.15vw,2.85rem);--th-h1-weight:800;--th-h1-spacing:-0.02em;--th-h1-line:1.24;}
+@media (prefers-color-scheme: dark){:root{--bg:#0f141e;--surface:#151c29;--ink:#e8edf5;--muted:#9aa7bd;--line:#263247;--accent:#5ba4cf;--accent-ink:#7ec0e6;--note:#172132;--code:#1d293c;--link:#7ec0e6;--card:#1d1917;--card-line:#6b3d24;--shadow:0 14px 36px -12px rgba(0,0,0,.55);--th-signal:#f07b42;--th-on-accent:#0f141e;}}
+.skip{color:var(--th-on-accent)}
+body{font-family:var(--th-font-body)}
+h1,h2,h3{font-family:var(--th-font-display)}
+code,.mermaid-scroll pre{font-family:var(--th-font-mono)}
+h2{margin-left:0;padding-left:0;border-left:0;border-top:3px solid var(--th-signal,var(--accent));padding-top:10px}
+@media (min-width:761px){section.summary-card h2{border-top:0;padding-top:0}}
+header.hero{text-align:left;max-width:720px;margin-left:auto;margin-right:auto}
+header.hero h1,header.hero p.lede{margin-left:0}
+h1{word-break:keep-all;overflow-wrap:anywhere;font-size:var(--th-h1-size);font-weight:var(--th-h1-weight);letter-spacing:var(--th-h1-spacing);line-height:var(--th-h1-line);}
+figure img,.mermaid-scroll,.table-scroll,.lane{border-radius:var(--th-radius)}
+section.summary-card{border-radius:var(--th-radius-card)}
+aside.note{border-radius:var(--th-radius-note)}
+code{border-radius:var(--th-radius-code)}
+</style>
+<style data-polish>
+/* Precision Blueprint Editorial
+   基礎色（--bg / --ink / --accent …）由 <style data-theme> 提供，這裡只補衍生 token。 */
+
+:root {
+  --dg-grid: rgba(29, 78, 120, .075);
+  --dg-cross: rgba(29, 78, 120, .42);
+  --dg-glass: rgba(246, 245, 240, .88);
+  --dg-shadow: 0 1px 2px rgba(22, 29, 43, .05), 0 14px 36px -18px rgba(22, 29, 43, .28);
+  --dg-edge: #7c899c;
+  --dg-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --dg-text: 46rem;
+  --dg-wide: 62rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dg-grid: rgba(91, 164, 207, .07);
+    --dg-cross: rgba(91, 164, 207, .45);
+    --dg-glass: rgba(15, 20, 30, .88);
+    --dg-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 16px 40px -18px rgba(0, 0, 0, .75);
+    --dg-edge: #66758e;
+  }
+}
+
+/* ---------- 頁面骨架 ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  scroll-padding-top: 64px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  line-height: 1.85;
+  line-break: strict;
+  overflow-wrap: break-word;
+}
+
+/* 刊頭底紋：24px 細格 + 120px 十字準星，往下淡出 */
+body::before,
+body::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 680px;
+  pointer-events: none;
+}
+body::before {
+  background-image:
+    linear-gradient(var(--dg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--dg-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(#000 25%, transparent);
+  mask-image: linear-gradient(#000 25%, transparent);
+}
+body::after {
+  background-image:
+    linear-gradient(transparent 72px, var(--dg-cross) 72px, var(--dg-cross) 73px, transparent 73px),
+    linear-gradient(90deg, transparent 72px, var(--dg-cross) 72px, var(--dg-cross) 73px, transparent 73px);
+  background-size: 120px 120px;
+  -webkit-mask-image: radial-gradient(circle at 72.5px 72.5px, #000 6px, transparent 6.5px), linear-gradient(#000 25%, transparent);
+  mask-image: radial-gradient(circle at 72.5px 72.5px, #000 6px, transparent 6.5px), linear-gradient(#000 25%, transparent);
+  -webkit-mask-size: 120px 120px, 100% 100%;
+  mask-size: 120px 120px, 100% 100%;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.page {
+  width: 100%;
+  max-width: calc(var(--dg-wide) + 3rem);
+  margin: 0 auto;
+  padding: 0 1.5rem 5rem;
+}
+header.hero,
+.page > footer,
+#main > article > * {
+  max-width: var(--dg-text);
+  margin-left: auto;
+  margin-right: auto;
+}
+#main > article > .table-scroll,
+#main > article > #habit-explorer {
+  max-width: var(--dg-wide);
+}
+
+a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+article a, footer a { overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+.skip { z-index: 70; }
+
+/* ---------- 進度條 ---------- */
+#dg-progress {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--th-signal);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+/* ---------- 黏頂導覽 ---------- */
+nav.toc {
+  display: block;
+  position: sticky;
+  z-index: 50;
+  inset: 0 auto auto;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  transform: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: var(--dg-glass);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+nav.toc ul {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  max-width: calc(var(--dg-wide) + 3rem);
+  margin: 0 auto;
+  padding: 3px 1.5rem 0 .85rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+}
+nav.toc ul::-webkit-scrollbar { display: none; }
+nav.toc li { flex: 0 0 auto; margin: 0; padding: 0; }
+nav.toc a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 .65rem;
+  color: var(--muted);
+  font-size: .86rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+nav.toc a:hover { color: var(--ink); }
+nav.toc a.is-active {
+  color: var(--accent-ink);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+nav.toc a:focus-visible { outline-offset: -4px; }
+
+/* ---------- 刊頭 ---------- */
+header.hero {
+  padding: clamp(2.5rem, 7vw, 4.75rem) 0 0;
+  background: none;
+  border: 0;
+  text-align: left;
+}
+.hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  margin: 0 0 1.25rem;
+  padding: .3rem .7rem;
+  color: var(--accent-ink);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 0;
+  font-family: var(--dg-mono);
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.hero .eyebrow::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background:
+    linear-gradient(var(--th-signal), var(--th-signal)) 50% 50% / 9px 1px no-repeat,
+    linear-gradient(var(--th-signal), var(--th-signal)) 50% 50% / 1px 9px no-repeat;
+}
+.hero h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.7rem, 1.15rem + 2.5vw, 2.65rem);
+  font-weight: 800;
+  line-height: 1.36;
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+.hero .lede {
+  margin: 1.25rem 0 0;
+  color: var(--muted);
+  font-size: clamp(1.02rem, .96rem + .3vw, 1.16rem);
+  line-height: 1.8;
+}
+.hero .byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .9rem;
+  margin: 1.5rem 0 0;
+  padding: .85rem 0 0;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  font-size: .88rem;
+  line-height: 1.6;
+}
+.dg-readtime {
+  display: inline-block;
+  padding: .12rem .7rem;
+  color: var(--accent-ink);
+  background: var(--note);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hero .video-link { margin: .6rem 0 0; font-size: .92rem; }
+
+figure.hero-figure {
+  max-width: var(--dg-wide);
+  margin: 2.25rem auto 0;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 0;
+  box-shadow: var(--dg-shadow);
+}
+figure.hero-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ---------- 正文 ---------- */
+#main { padding-top: 2.5rem; }
+#main > article { max-width: none; margin: 0; }
+article p { margin-top: 0; margin-bottom: 1.25em; }
+article ul, article ol { margin-top: 0; margin-bottom: 1.5em; padding-left: 1.5em; }
+article li { margin: 0 0 .6em; padding-left: .15em; }
+article li::marker { color: var(--accent); font-variant-numeric: tabular-nums; }
+article strong { font-weight: 700; }
+
+#main > article > h2 {
+  position: relative;
+  margin-top: 4rem;
+  margin-bottom: 1.35rem;
+  padding: 1.35rem 2rem 0 0;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--dg-edge);
+  font-size: clamp(1.35rem, 1.18rem + .8vw, 1.72rem);
+  font-weight: 800;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+#main > article > h2::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 3.5rem;
+  height: 5px;
+  background: var(--accent);
+}
+#main > article > h2::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: 0;
+  width: 15px;
+  height: 15px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 50% 50% / 15px 1px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 50% 50% / 1px 15px no-repeat;
+}
+#main > article > h3 {
+  margin-top: 2.4rem;
+  margin-bottom: .8rem;
+  color: var(--accent-ink);
+  font-size: 1.16rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+code {
+  padding: .1em .36em;
+  color: var(--accent-ink);
+  background: var(--code);
+  border: 0;
+  border-radius: 3px;
+  font-family: var(--dg-mono);
+  font-size: .87em;
+  overflow-wrap: anywhere;
+}
+pre { max-width: 100%; overflow-x: auto; }
+pre code { padding: 0; background: none; overflow-wrap: normal; }
+
+/* 圖面註框：四角定位記號 */
+aside.note {
+  margin-top: 1.75rem;
+  margin-bottom: 1.75rem;
+  padding: 1.1rem 1.35rem;
+  color: var(--ink);
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 16px 2px,
+    linear-gradient(var(--accent), var(--accent)) 0 0 / 2px 16px,
+    linear-gradient(var(--accent), var(--accent)) 100% 0 / 16px 2px,
+    linear-gradient(var(--accent), var(--accent)) 100% 0 / 2px 16px,
+    linear-gradient(var(--accent), var(--accent)) 0 100% / 16px 2px,
+    linear-gradient(var(--accent), var(--accent)) 0 100% / 2px 16px,
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / 16px 2px,
+    linear-gradient(var(--accent), var(--accent)) 100% 100% / 2px 16px,
+    var(--note);
+  background-repeat: no-repeat;
+  border: 0;
+  border-radius: 0;
+  font-size: .97em;
+}
+aside.note > :last-child { margin-bottom: 0; }
+
+/* 核對重點卡 */
+section.summary-card {
+  margin-top: 3rem;
+  margin-bottom: 3rem;
+  padding: 1.6rem 1.75rem 1.3rem;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-left: 5px solid var(--th-signal);
+  border-radius: 0;
+  box-shadow: none;
+}
+section.summary-card h2 {
+  margin: 0 0 1rem;
+  padding: 0;
+  color: var(--th-signal);
+  background: none;
+  border: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+section.summary-card ul { margin: 0; padding: 0; list-style: none; }
+section.summary-card li {
+  position: relative;
+  margin: 0;
+  padding: .8rem 0 .8rem 1.75rem;
+  border-top: 1px solid var(--card-line);
+}
+section.summary-card li::before {
+  content: "";
+  position: absolute;
+  top: 1.38rem;
+  left: .1rem;
+  width: .8rem;
+  height: .4rem;
+  border: solid var(--th-signal);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+
+figure.section-figure { margin-top: 2.25rem; margin-bottom: 2.25rem; padding: 0; }
+figure.section-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+figure.section-figure figcaption {
+  margin: .7rem 0 0;
+  color: var(--muted);
+  font-size: .87rem;
+  line-height: 1.7;
+  text-align: left;
+}
+
+/* ---------- 表格 ---------- */
+.table-scroll {
+  margin-top: 1.75rem;
+  margin-bottom: 2.25rem;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: 0;
+}
+.table-scroll table { width: 100%; margin: 0; border: 0; border-collapse: collapse; font-size: .94rem; line-height: 1.75; }
+.table-scroll th,
+.table-scroll td { padding: .85rem 1rem; border: 0; text-align: left; vertical-align: top; }
+.table-scroll th {
+  color: var(--accent-ink);
+  background: var(--note);
+  border-bottom: 1px solid var(--line);
+  font-size: .86rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.table-scroll tbody tr { background: none; }
+.table-scroll tbody tr + tr td { border-top: 1px solid var(--line); }
+.table-scroll td.k { color: var(--ink); font-weight: 700; }
+.table-scroll td.nw { color: var(--th-signal); font-weight: 700; white-space: nowrap; }
+
+.sources { font-size: .93rem; line-height: 1.75; }
+.page > footer {
+  margin-top: 4rem;
+  padding: 1.25rem 0 0;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  font-size: .86rem;
+  line-height: 1.8;
+}
+
+/* 燈箱：開關機制由既有樣式負責，這裡只管層級與焦點 */
+.lightbox { z-index: 100; }
+.lightbox button:focus-visible,
+.lightbox img:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px #0f141e;
+}
+figure img:focus-visible,
+figure a:focus-visible,
+figure button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+/* ---------- 互動檢核器 ---------- */
+#habit-explorer {
+  margin-top: 1.75rem;
+  margin-bottom: 3rem;
+  padding: 1.5rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  box-shadow: var(--dg-shadow);
+  line-height: 1.7;
+}
+#habit-explorer [hidden] { display: none !important; }
+#habit-explorer p,
+#habit-explorer h3,
+#habit-explorer h4,
+#habit-explorer dl,
+#habit-explorer dt,
+#habit-explorer dd { margin: 0; padding: 0; }
+
+.dg-explorer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+}
+.dg-explorer-title { color: var(--ink); font-size: 1.22rem; font-weight: 800; line-height: 1.5; }
+.dg-explorer-score { color: var(--accent-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.dg-segbar { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin: .85rem 0 0; }
+.dg-seg { height: 12px; background: var(--code); border: 1px solid var(--dg-edge); }
+.dg-seg.is-done { background: var(--accent); border-color: var(--accent); }
+
+.dg-diagnosis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem .8rem;
+  min-height: 3.4em;
+  align-content: flex-start;
+}
+#habit-explorer .dg-diagnosis { margin: .85rem 0 1.1rem; }
+.dg-diagnosis strong { color: var(--th-signal); }
+.dg-diagnosis span { flex: 1 1 18rem; min-width: 0; }
+
+.dg-filter { display: flex; align-items: flex-start; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--line); }
+.dg-filter-label { flex: 0 0 auto; color: var(--muted); font-size: .88rem; line-height: 40px; }
+.dg-tabs { display: flex; flex-wrap: wrap; gap: .4rem; min-width: 0; }
+
+/* 按鈕不設 transition：選中態必須立即到位 */
+.dg-tab,
+.dg-act,
+#dg-fab button {
+  margin: 0;
+  font: inherit;
+  cursor: pointer;
+  transition: none;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.dg-tab,
+.dg-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 40px;
+  padding: 0 .85rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--dg-edge);
+  border-radius: 3px;
+  font-size: .9rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.dg-tab:hover,
+.dg-act:hover { background: var(--note); border-color: var(--accent); }
+.dg-tab[aria-pressed="true"],
+.dg-act[aria-pressed="true"] {
+  color: var(--th-on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.dg-tab-count { font-family: var(--dg-mono); font-size: .82em; }
+
+.dg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  padding: .75rem 0 1rem;
+  border-top: 1px solid var(--line);
+}
+.dg-shown { flex: 1 1 auto; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+
+.dg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr)); gap: 1rem; }
+.dg-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.1rem 1.15rem .5rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.dg-card.is-done { border-color: var(--accent); box-shadow: inset 0 3px 0 var(--accent); }
+.dg-card-top { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.dg-card-num { color: var(--accent-ink); font-family: var(--dg-mono); font-size: 1.05rem; font-weight: 700; }
+.dg-card-tag { flex: 1 1 auto; min-width: 0; color: var(--muted); font-size: .84rem; }
+.dg-risk {
+  flex: 0 0 auto;
+  padding: .1rem .6rem;
+  border: 1px solid var(--th-signal);
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.dg-risk-high { color: var(--th-on-accent); background: var(--th-signal); }
+.dg-risk-mid { color: var(--th-signal); }
+.dg-risk-low { color: var(--muted); border-color: var(--dg-edge); }
+#habit-explorer .dg-card-title { margin: .55rem 0 .4rem; color: var(--ink); font-size: 1.06rem; font-weight: 700; line-height: 1.55; }
+.dg-card-note { font-size: .93rem; }
+
+#habit-explorer .dg-diff { margin: .9rem 0; border: 1px solid var(--line); font-size: .91rem; line-height: 1.65; }
+.dg-diff > div { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: .75rem; padding: .6rem .75rem; }
+.dg-diff dt { font-size: .84rem; font-weight: 700; line-height: 1.8; white-space: nowrap; }
+.dg-diff-before { color: var(--muted); background: var(--surface); }
+.dg-diff-after { position: relative; color: var(--ink); background: var(--note); border-top: 1px solid var(--accent); }
+.dg-diff-after dt { color: var(--accent-ink); }
+.dg-diff-after::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 1.7rem;
+  border: 6px solid transparent;
+  border-top-color: var(--accent);
+  border-bottom-width: 0;
+}
+.dg-card-risk { color: var(--muted); font-size: .86rem; }
+
+.dg-check {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: .3rem;
+  color: var(--ink);
+  font-size: .93rem;
+  cursor: pointer;
+}
+.dg-check input { flex: 0 0 auto; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.is-done .dg-check { color: var(--accent-ink); font-weight: 700; }
+
+/* 精簡清單：只留勾選、編號、標題、風險 */
+.dg-grid.is-list { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--line); }
+.is-list .dg-card {
+  display: grid;
+  grid-template-columns: 44px 2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 .4rem;
+  padding: .25rem .5rem .25rem 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+.is-list .dg-card-top { display: contents; }
+.is-list .dg-card-tag,
+.is-list .dg-card-note,
+.is-list .dg-diff,
+.is-list .dg-card-risk,
+.is-list .dg-check span { display: none; }
+.is-list .dg-check { grid-column: 1; grid-row: 1; justify-content: center; margin: 0; padding: 0; }
+.is-list .dg-card-num { grid-column: 2; grid-row: 1; font-size: .92rem; }
+#habit-explorer .is-list .dg-card-title { grid-column: 3; grid-row: 1; margin: 0; padding: .4rem 0; font-size: .97rem; }
+.is-list .dg-risk { grid-column: 4; grid-row: 1; }
+.is-list .dg-card.is-done .dg-card-title { color: var(--accent-ink); }
+
+.dg-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: 1.25rem;
+  border: 1px dashed var(--dg-edge);
+}
+#habit-explorer .dg-source { margin-top: 1.1rem; color: var(--muted); font-size: .84rem; }
+
+/* ---------- 快速跳轉列 ---------- */
+#dg-fab {
+  position: fixed;
+  z-index: 40;
+  right: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  margin: 0;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--dg-edge);
+  border-radius: 24px;
+  box-shadow: var(--dg-shadow);
+}
+#dg-fab.is-top,
+#dg-fab.is-away { visibility: hidden; }
+#dg-fab button {
+  min-height: 40px;
+  padding: 0 .85rem;
+  color: var(--accent-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 20px;
+  font-size: .86rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+#dg-fab button:hover { background: var(--note); }
+#dg-fab button:focus-visible { outline-offset: -2px; border-radius: 20px; }
+
+/* 兩側留白夠寬時改直排，放在內容欄外 */
+@media (min-width: 1280px) {
+  #dg-fab { flex-direction: column; }
+  #dg-fab.is-away:not(.is-top) { visibility: visible; }
+}
+
+/* ---------- 顯影（class 只由 JS 加上，沒有 JS 就不會隱藏） ---------- */
+.dg-reveal { opacity: 0; transform: translateY(10px); }
+.dg-reveal.is-revealed { opacity: 1; transform: none; transition: opacity .45s ease-out, transform .45s ease-out; }
+
+/* ---------- 手機 ---------- */
+@media (max-width: 720px) {
+  .page { padding: 0 1.125rem 6rem; }
+  body::before, body::after { height: 520px; }
+  nav.toc ul { padding-left: .475rem; }
+  figure.hero-figure { margin-top: 1.75rem; padding: 6px; }
+  #main { padding-top: 1.75rem; }
+  #main > article > h2 { margin-top: 3.25rem; }
+  aside.note { padding: 1rem 1.1rem; }
+  section.summary-card { padding: 1.25rem 1.1rem .9rem; }
+
+  /* 表格改直式卡片 */
+  .table-scroll { overflow: visible; background: none; border: 0; }
+  .table-scroll table,
+  .table-scroll tbody,
+  .table-scroll tr,
+  .table-scroll td { display: block; width: 100%; min-width: 0; max-width: none; }
+  .table-scroll thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .table-scroll tbody tr {
+    margin: 0 0 1rem;
+    padding: .4rem 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+  }
+  .table-scroll td,
+  .table-scroll tbody tr + tr td { padding: .5rem 1rem; border: 0; }
+  .table-scroll td.nw { white-space: normal; }
+  .table-scroll td.k { font-size: 1.05rem; }
+  .table-scroll td::before {
+    content: attr(data-label);
+    display: block;
+    float: none;
+    width: auto;
+    margin: 0;
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  #habit-explorer { padding: 1.1rem .9rem; }
+  .dg-diagnosis { min-height: 6.8em; }
+  .dg-filter { display: block; }
+  .dg-filter-label { display: block; margin-bottom: .3rem; line-height: 1.5; }
+  .dg-tab, .dg-act { min-height: 44px; padding: 0 .75rem; }
+  .dg-card { padding: 1rem .9rem .4rem; }
+
+  #dg-fab { right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom, 0px)); padding: 2px; }
+  #dg-fab button { min-height: 44px; padding: 0 .7rem; font-size: .84rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .dg-reveal, .dg-reveal.is-revealed { opacity: 1; transform: none; transition: none; }
+}
+
+@media print {
+  nav.toc, #dg-progress, #dg-fab { display: none; }
+  .dg-reveal { opacity: 1; transform: none; }
+  body::before, body::after { display: none; }
+}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<nav class="toc" aria-label="章節導覽"><ul><li><a href="#sec-1" title="章節 1：開場（00:00）">1·00:00</a></li><li><a href="#sec-2" title="章節 2：歡迎來到 Syntax（00:35）">2·00:35</a></li><li><a href="#sec-3" title="章節 3：月發 3,000 個 PR：品質真的顧得住嗎？（00:40）">3·00:40</a></li><li><a href="#sec-4" title="章節 4：Cursor Cloud Agents 與 CI 檢查成本（02:07）">4·02:07</a></li><li><a href="#sec-5" title="章節 5：程式碼即記憶：談 Agent 記憶體系統（03:42）">5·03:42</a></li><li><a href="#sec-6" title="章節 6：贊助時段：Sentry（06:28）">6·06:28</a></li><li><a href="#sec-7" title="章節 7：怎麼阻止 Agent 寫出一堆多餘 Markdown？（06:52）">7·06:52</a></li><li><a href="#sec-8" title="章節 8：禁用程式碼註解：哪些該留、哪些該刪？（08:16）">8·08:16</a></li><li><a href="#sec-9" title="章節 9：用形式化驗證校正 Agent：TLA+ 與 Lean（10:29）">9·10:29</a></li><li><a href="#sec-10" title="章節 10：把脈絡放進目錄結構與檔名裡（12:19）">10·12:19</a></li><li><a href="#sec-11" title="章節 11：過去很難、現在被 Agent 變便宜的事（17:08）">11·17:08</a></li><li><a href="#sec-12" title="章節 12：AI-first 程式語言會帶來什麼？（20:19）">12·20:19</a></li><li><a href="#sec-13" title="章節 13：把 React 當成語言，以及自寫相依性（22:35）">13·22:35</a></li><li><a href="#sec-14" title="章節 14：沒有無限 Token 預算時會有什麼改變？（25:27）">14·25:27</a></li><li><a href="#sec-15" title="章節 15：私房推薦與宣傳時間（26:48）">15·26:48</a></li></ul></nav>
+<div class="page">
+<header class="hero">
+<p class="eyebrow">全文譯本（非官方）</p>
+<h1>Poteto&#x27;s secret to quality AI Code（非官方繁中譯文）</h1>
+<p class="lede">Syntax 訪談 Lauren Tan（@poteto）｜2026-12-16｜15 章節完整逐句翻譯</p>
+<p class="byline">原影片：Syntax，2026-12-16　譯本整理：2026-12-25</p>
+</header>
+<main id="main"><article>
+<aside class="note"><p>本頁為 <a href="https://www.youtube.com/watch?v=oUxt3qG3QvE" target="_blank" rel="noopener noreferrer">Syntax 訪談影片（oUxt3qG3QvE）</a> 人工英文字幕之非官方繁體中文譯本，由 AI 模型翻譯、未經人工逐句校稿。想邊看影片邊對照中英字幕，請開啟<a href="player.html">雙語同步播放器</a>。</p></aside>
+<hr>
+<h2 id="sec-1">章節 1：開場（00:00）</h2>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=0s" target="_blank" rel="noopener noreferrer">00:00</a> 我已經看過太多次這種情況了，就算是最新的模型也一樣，Agent 會說比較有原則的修法是另一種方式，對吧 但那樣會長得多，而且使用者明確告訴我他們想要一個小 PR，好吧，於是它們就走了一堆捷徑 但這就是你累積 AI 廢碼的方式，而且 Markdown 裡的註解其實特別陰險，因為它們會在你沒察覺的情況下影響未來的 Agent 對話 然後不知不覺中，你就會開始納悶：為什麼我的 Agent 變得越來越笨？</p>
+<h2 id="sec-2">章節 2：歡迎來到 Syntax（00:35）</h2>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=35s" target="_blank" rel="noopener noreferrer">00:35</a> 今天在 Syntax 節目上，我們邀請到了 Poteto，也就是在開發 Grok Bot 的 Lauren Tan。</p>
+<h2 id="sec-3">章節 3：月發 3,000 個 PR：品質真的顧得住嗎？（00:40）</h2>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=40s" target="_blank" rel="noopener noreferrer">00:40</a> Lauren，你一個月內就推出了 2500 個 PR。那些程式碼品質不可能好到哪裡去吧，對不對？[笑聲] 嗯，其實有整整 3000 個。喔，[笑聲] 所以這點我得糾正你一下。對。嗯，其實我覺得其中很大一部分品質都相當不錯。我想我今天演講中談到的重點，就是投資在你的 Agent 環境上。像是其實我有時候確實會讀程式碼，也會思考架構，思考那些高層次的環節，該怎麼讓程式碼變好。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=73s" target="_blank" rel="noopener noreferrer">01:13</a> 所以每次我看到 Agent 出現某種失敗模式，我就會去加上一條 lint 規則，或是重構一些容易踩雷的 API。而在這樣做的過程中，我把 Agent 環境打造得非常 嚴謹且強大，以至於我其實不太需要再去仔細盯著每一個單獨的 PR 了。這也正是為什麼我能夠在維持高品質的同時大量產出，因為我最重視的就是，我不只是想發布而已，我的目標不是推出一堆 PR。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=104s" target="_blank" rel="noopener noreferrer">01:44</a> 我的目標是推出大量高品質的 PR。所以這真的是這兩件事的結合。再說一次，投資在你的 Agent 環境和配置上，我想向大家證明你可以兩者兼得，對吧，兼顧品質與數量。對，沒錯，完全同意。過去這一年我們在節目上很常聊到決定性檢查之類的東西，以及它能帶來多大幅度的可靠性提升。</p>
+<h2 id="sec-4">章節 4：Cursor Cloud Agents 與 CI 檢查成本（02:07）</h2>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=127s" target="_blank" rel="noopener noreferrer">02:07</a> 你在算力上會遇到瓶頸嗎？像是電腦跑不動所有的驗證檢查和排隊任務之類的？以前會。今年初的時候，我還非常習慣使用本機的 Agent，而且 所以對，我的電腦風扇會一直狂轉，這還是在 Apple Silicon 的 Mac 上喔，不是 Intel Mac，對吧 所以我的筆電簡直變成了一台暖氣機 但從今年初大概三、四月開始，Cursor 推出了這個叫 Cursor Cloud Agents 的新產品</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=162s" target="_blank" rel="noopener noreferrer">02:42</a> 所以我現在所有的開發基本上都只用 Cursor Cloud Agents，這代表我的電腦不再是瓶頸了。取而代之的是，因為每個 Agent 都有自己的 Linux 虛擬機，就像是一台真正的主機，它可以在上面安裝東西、執行軟體。所以那些決定性檢查全都在那裡執行。我覺得對我們這個產業來說，另一個滿有趣的問題也是 CI 成本，對吧？因為要跑這麼多決定性檢查，當有大量 PR 湧入時，CI 就會變得非常昂貴，而且</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=194s" target="_blank" rel="noopener noreferrer">03:14</a> 所以我在一個業餘專案上試著做過一個實驗，就是那個專案我其實完全沒設 CI 我只讓 Agent 在合併前自己跑檢查，結果其實運作得相當不錯。對，對，對。我懂，我覺得我也差不多走到類似的做法了。對，我的意思是，我也一直很困擾，如果我已經在本機跑完所有 CI 和檢查了，結果發 PR 前又要再跑一次，這根本就是在做重複工。沒錯，就是這樣。</p>
+<h2 id="sec-5">章節 5：程式碼即記憶：談 Agent 記憶體系統（03:42）</h2>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=222s" target="_blank" rel="noopener noreferrer">03:42</a> 對。你在演講中提到了「程式碼即記憶」。我們最近一直在討論記憶系統之類的東西。我想 Scott 一直在研究某個記憶系統或嘗試相關工具，我自己也用過好幾種不同的系統。我還自己動手改寫過幾個不同的版本。自己寫來測試看看記憶系統的效果。但當你說「程式碼即記憶」時，我只是想聽聽你對記憶系統的整體看法。我覺得記憶系統真的很難做到位。對，就我觀察到的情況來說是這樣。我想我們現在用 Agent 寫程式、代理式程式開發已經好幾年了。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=253s" target="_blank" rel="noopener noreferrer">04:13</a> 但記憶系統一直沒有真正普及起來，而且我覺得還沒有人真的在這個領域找到一個完美或真正好用的解決方案。所以並不是說這不可能，但我確實認為我們目前看到的做法可能都還不到位。但對我個人而言，我會說程式碼庫就是記憶，因為我覺得至少在寫程式這件事上，程式碼庫幾乎可以做到自我治理，對吧？如果你善用那些具有決定性的機制，比方說，如果我有一個強型別系統，而且我把型別運用得非常非常徹底</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=288s" target="_blank" rel="noopener noreferrer">04:48</a> 那麼型別某種程度上就替我強制執行了記憶；如果沒有型別，我就必須去糾正它 並告訴它這個東西不能這樣做，或者說我沒有在型別系統裡把業務不變量建模好。所以某種程度上，這就是我說「程式碼庫本身就是一種記憶」的意思 大家可能會覺得「喔，我需要導入什麼 RAG 還是上下文圖譜」，我覺得我們這個產業很容易一頭栽進各種流行詞裡</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=320s" target="_blank" rel="noopener noreferrer">05:20</a> 還有各種炒作，我覺得記憶系統有一陣子就是這樣，完全沒錯，現在有比較理智一點了 但我想看看未來會不會真的有人做出一個好用的記憶系統，這會滿有趣的。對，好。對，我很期待。因為就像你說的，你的型別越多、lint 規則越多，這樣 Agent 就能直接跑一個指令，馬上知道自己有沒有做對。你不需要去確保它們有回頭翻你的 agents.md 或任何記憶檔案才能做對。龐大的 ADR 系統。對，而且有效率得多，因為我覺得大家常談的很多模式，說穿了就只是不斷砸更多 token 去解決問題而已。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=355s" target="_blank" rel="noopener noreferrer">05:55</a> 對，雖然我在 AI 實驗室工作，手上有用不完的 token，但我很常替那些沒有那麼多 token 的人著想 這也是為什麼我鼓勵大家去思考，我們是軟體工程師，我們還是知道怎麼寫程式，對吧？我們還是知道好的軟體長什麼樣子 還有好的架構、好的軟體工程基礎，你依然可以運用這些知識來引導整個開發過程。所以對，我常說的一句話是：拿不定主意的時候，就去追求決定性。</p>
+<h2 id="sec-6">章節 6：贊助時段：Sentry（06:28）</h2>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=388s" target="_blank" rel="noopener noreferrer">06:28</a> 如果你想掌握應用程式裡所有的錯誤，那你一定要到 sentry.io/syntax 看看 Sentry。你絕對不希望線上正式環境的應用程式在某個地方炸開了，你卻毫無可視性、甚至完全不知情。所以趕快前往 sentry.io/syntax 吧。再說一次，我們用這個工具已經很久了，它真的超讚。好，太棒了。</p>
+<h2 id="sec-7">章節 7：怎麼阻止 Agent 寫出一堆多餘 Markdown？（06:52）</h2>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=412s" target="_blank" rel="noopener noreferrer">06:52</a> 說到這點，你都用什麼技巧來阻止 Agent 寫出……我想你剛剛有提到「未經請求的 Markdown」？你要怎麼防止它脫軌失控、寫出一大堆東西？對，我覺得這部分目前還是個未解的問題 因為有些未經請求的文字是可以防堵的，像是程式碼註解就很容易處理，因為它某種程度上是有結構的，對吧？每個程式語言都有自己的註解語法。所以很容易辨識什麼是註解、什麼不是。但如果是文件、規則、skills 或 agents.md 這類東西，就困難得多，因為它們是非結構化文字。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=447s" target="_blank" rel="noopener noreferrer">07:27</a> 所以很難寫出決定性檢查或 lint 規則，來確保新加進去的內容品質是好的。沒錯。所以我的解法是主要先擋掉程式碼註解，至於規則和 skills，我們確實有一些評測（evals）會跑。這樣就能幫忙檢查，看 Agent 是不是針對某個它看到的 bug 過度指定、過度擬合 然後把它寫進那個 skill 裡面。我們會試著防止這種情況，但對，在我看來這部分還是沒解決，像是 skills 目前還是非常基礎的原語</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=484s" target="_blank" rel="noopener noreferrer">08:04</a> 因為它們就只是 Markdown，從這點來看雖然很強大，但也相當受限 因為你沒辦法輕易判斷對它做的修改是不是好的，對吧。對，說到這點，你之前也談到過不是完全不寫註解</p>
+<h2 id="sec-8">章節 8：禁用程式碼註解：哪些該留、哪些該刪？（08:16）</h2>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=500s" target="_blank" rel="noopener noreferrer">08:20</a> 而是程式碼裡只留極少數註解，你禁止了絕大多數的註解，這點我完全感同身受，對吧？但在這方面，你到底是怎麼判斷的？對吧？就只是靠你的評測（eval）機制嗎？什麼才算是好的註解？因為我的意思是，在 AI 出現之前，本來就一直有很多爛註解了，對吧？對，我演講裡有一張投影片提到的概念就是：模糊地帶往往會導致 AI 廢碼（slop）。我覺得程式碼註解對 Agent 來說是一個很好的藉口，或者說是個輕鬆的逃生門，讓它們用來記錄某種權宜之計或合理化自己的做法。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=534s" target="_blank" rel="noopener noreferrer">08:54</a> 像我已經看過太多次這種情況了，就算是最新的模型也一樣，Agent 會說比較有原則的修法是另一種方式，但那樣會長得多 而且使用者明確告訴我他們想要一個小 PR，好吧，於是它們就走了一堆捷徑：好，我就這樣寫，這能解決問題，好，我的工作完成了 但這就是你累積 AI 廢碼的方式，而且 Markdown 裡的註解其實特別陰險 因為它們會在你沒察覺的情況下影響未來的 Agent 對話，裡面會留下一大堆過時的資訊</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=566s" target="_blank" rel="noopener noreferrer">09:26</a> 或是互相衝突的資訊，然後不知不覺中，你就會開始納悶為什麼我的 Agent 變得越來越笨。沒錯，事實上就是因為這些 Markdown、規則和 skills，很多都是為了三個世代以前的模型寫的。對，結果現在反而把大型模型搞糊塗了。而且你還有一堆註解，不斷增加更多的脈絡和混亂。完全沒錯。所以我們現在唯一保留的註解，就是把所有模糊地帶全部拿掉，直接規定你只有在一個情況下才能寫註解 就是當它附帶一個 URL 連結的時候，因為那樣我們就假設它涉及上游相依套件的問題，對吧？</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=601s" target="_blank" rel="noopener noreferrer">10:01</a> 像是外部 URL。像是比方說 Node.js 的某個 issue 之類的，對吧？而那是你無法控制的因素。所以在那裡留個註解就是合理的。對，這樣很合理。我也遇過這個問題，我現在正在做的專案有技術文件，然後還有註解，還有 CLI 的說明文件 然後我發現如果你在太多地方都寫了規格說明，它們就會開始出現落差 這樣 Agent 就有好幾個地方需要更新，最後它們就不知道該相信哪一個了。</p>
+<h2 id="sec-9">章節 9：用形式化驗證校正 Agent：TLA+ 與 Lean（10:29）</h2>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=631s" target="_blank" rel="noopener noreferrer">10:31</a> 所以我們剛才聊到了像是 lint、型別系統。那你還有其他策略來確保 Agent 維持正確，或者在它們偏離你定義的規範時把它們糾正回來嗎？我們嘗試過的另一件事，就是多做一點形式化驗證。我們現在會用像是 TLA+ 或 Lean 這類的形式化驗證語言，來為系統的不同部分建立模型 然後基本上就是斷言它們具備我們想要的性質。嗯哼。而且這件事其實也相當難做，因為驗證用的規格是用跟原始碼不同的語言寫的</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=668s" target="_blank" rel="noopener noreferrer">11:08</a> 所以永遠都會有一個風險，就是你的規格本身到底正不正確？對，沒錯。所以我覺得對我來說，現在的瓶頸其實已經轉向了「意圖」，也就是 Agent 到底有多理解你的意圖 因為現在的 Agent 其實已經非常有能力寫出很棒的程式碼，比一般人類工程師好得多。所以現在的關鍵優勢、核心玩法已經不再那麼在於「怎麼做」了。而是更在於你設定的目標，對吧？也就是你腦海裡的藍圖。你有沒有辦法清楚地向你的 Agent 表達出來？</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=699s" target="_blank" rel="noopener noreferrer">11:39</a> 而 Agent 又能不能把它轉化成實際可執行的程式，對吧？之類的。而且這也取決於你一開始的藍圖本身到底好不好，[笑聲] 對吧？因為這也是形式化驗證的另一個風險，你等於是在還沒準備好定型的東西上直接灌水泥。你懂我的意思嗎？當你在產品早期快速迭代、還在摸索自己到底想做什麼的時候，你其實不太需要那麼嚴格的東西。在早期階段，你會希望非常自由流暢、保持彈性，然後到了後期，當你開始有一些依賴的核心功能時，</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=734s" target="_blank" rel="noopener noreferrer">12:14</a> 那時候也許就可以開始加入形式化驗證，加入這些其他的檢查機制。</p>
+<h2 id="sec-10">章節 10：把脈絡放進目錄結構與檔名裡（12:19）</h2>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=740s" target="_blank" rel="noopener noreferrer">12:20</a> 對，你提到的一件事我非常喜歡，就是在目錄結構裡加入脈絡，這簡直就像是 因為很明顯地，大家把所有東西都塞進 Markdown 時一定會遇到的問題之一，就是它要嘛會失去同步 要嘛這些記憶……這些決策就會被供奉在這個 Markdown 裡，然後被加進脈絡中 接著突然之間，它就開始替你做出一些你原本根本沒打算要做的決定。所以你談到在各種地方加入額外的脈絡，像是目錄結構，甚至還有檔案路徑。你可以多聊聊這部分嗎？因為我覺得這塊真的很少被深入探討。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=773s" target="_blank" rel="noopener noreferrer">12:53</a> 對，我覺得這某種程度上幾乎是個意外，我們開發 Grok Bot 的方式以及組織程式碼結構的許多做法，都是基於我們當初打造 Cursor 時學到的經驗 當時我在做 Cursor 的時候，我花了很多時間試著去讀程式碼，因為我們遇到了一些效能問題 我想要找出它們的根本原因，然後透過抓取大量的堆積快照（heap snapshot），我注意到我們有一堆長任務（long tasks）接著我跑去火焰圖裡看它們，心想：等一下，這明明是某個應該在背景工作程序跑的 Git 任務啊。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=808s" target="_blank" rel="noopener noreferrer">13:28</a> 怎麼會跑在渲染執行緒上？然後我才恍然大悟，喔，好吧。當我問我的 Agent 這件事時，它說：喔，其實這段程式碼是不小心被匯入進來的，或者是某個奇怪的相依關係把那段邏輯帶了進來，然後因為那段邏輯只要一被觸發，它就會啟動一個計時器之類的東西，然後就一直不斷地在背景跑個不停。所以 Grok Bot 的 lint 規則，以及我們設計那個名為 Dune 的框架的靈感，就是來自於觀察到這些現象</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=839s" target="_blank" rel="noopener noreferrer">13:59</a> 至於透過目錄結構來傳達脈絡這件事就滿有趣的，我覺得這對做過編譯器的人來說可能比較顯而易見 這就是我在加入 Cursor inspace XSI 之前的工作內容 你會用編譯器工程師的思維去思考，我想比較具體的例子大概就像是 React 吧，對。我們，呃，身為 React 團隊成員時一直在討論的事情之一就是，我不確定大家還記不記得 但 React Server Components 最初版本的規格，其實不是像 use client 和 use server 這樣的指令，而是像 clients、server 這樣的副檔名</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=879s" target="_blank" rel="noopener noreferrer">14:39</a> 而且我覺得這背後有個靈感，就是「喔，說不定 Agent 其實會去讀取那個脈絡」而且不只是讀取檔案路徑的脈絡，這也讓你能夠用 lint 規則去針對它，因為現在脈絡就在檔案路徑裡了。它不是寫在檔案內容裡，你懂我的意思嗎。我把它拉升到檔名層級了。這表示我不需要進到檔案裡面去遍歷，對吧？我只要看檔案就知道：好，這段程式碼只應該在主執行緒上執行。所以，lint 規則就會禁止我把那個檔案匯入到渲染器執行緒，或是應該在渲染器執行緒上執行的程式碼裡。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=915s" target="_blank" rel="noopener noreferrer">15:15</a> 同樣的，Agent 也知道這件事。但這樣我們就有了雙重保護，因為現在 Agent 不只知道這個隔離設計 因為你可以直接讀取檔案路徑，同時還有 lint 規則在幫我們真正確保這種情況不會發生。是啊，這對我來說超合理。對，我在我自己做的遊戲裡也用這招，我不確定大家有沒有看過這個 to dog。喔，[笑聲] 一個很有趣的遊戲。所以，我的遊戲裡有一個遊戲迴圈，而那些在熱路徑上執行的程式碼，也就是每個 tick 都會跑的遊戲迴圈，會有一個 hot 副檔名。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=946s" target="_blank" rel="noopener noreferrer">15:46</a> 嗯哼。然後我有 lint 規則，會明確禁止在裡面配置記憶體。所以像是你不能使用物件實字，也不能使用 new 關鍵字。任何會配置記憶體的東西都被禁止，因為它每個 tick 都會執行，是非常非常熱的程式碼。這樣就能讓我在寫遊戲時，不會因為垃圾回收而出現任何卡頓，因為我們在熱路徑上不配置記憶體。對。對，這完全說得通，因為 Agent 總是一直試著用最快的方式在局部解決問題，而如果你把這些系統機制放進去。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=979s" target="_blank" rel="noopener noreferrer">16:19</a> 對，這實在太合理了。不，我真的很愛聽到這個，因為我整個職涯花了很多時間在推動 lint 規則和目錄結構，投入了超多心力 我的意思是，對很多團隊來說這比較難導入，或者說雖然我們有必須通過的 lint 檢查，但有些人還是會用 ESLint ignore 之類的方式跳過。不過對我來說，很高興聽到我一直在用的這些東西，其實是可以延續到這個 AI 時代的 因為 Agent 也會使用它，或是能從中受益，對吧？</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1010s" target="_blank" rel="noopener noreferrer">16:50</a> 就像它們非常類似，比如在一個全端專案裡，你會有一個 server 資料夾，就像在 Svelte 框架裡那樣 這代表用戶端程式碼不能從裡面匯入，那會直接報錯。所以透過你設定的這些規則，它有點像是把程式碼庫切分開來，確保每個區塊都有各自的用途。</p>
+<h2 id="sec-11">章節 11：過去很難、現在被 Agent 變便宜的事（17:08）</h2>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1028s" target="_blank" rel="noopener noreferrer">17:08</a> 不過話說回來，你覺得以前軟體開發中很困難的事情，現在有哪些可能變得比較簡單了 因為我們現在有 AI 也許能幫忙實作那些規則，或是因為 AI 其實能夠確實遵守那些規則。所以有哪些以前很難、現在變簡單的事？我覺得有太多事了。我覺得最顯而易見、但又帶來很多重大下游影響的一點，就是現在寫程式碼變得既簡單又便宜了。對，沒錯。雖然這聽起來可能只是「喔，你可以寫程式碼寫得快一點」。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1059s" target="_blank" rel="noopener noreferrer">17:39</a> 誰在乎呢？但我覺得二階、三階的思考更像是：好，那以前有哪些事情是我們因為寫程式碼太貴而沒做的？對。這也是我在演講中稍微提到的，像是形式化驗證這類的事情。這些並不是新技術或新工具，對吧？它們早就存在了。你知道，學術界和實務界早就有人研究形式化驗證很多很多年了，但我覺得它從來沒有真正進入主流，因為它非常難理解，而且非常難寫出好的規格，對吧？</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1091s" target="_blank" rel="noopener noreferrer">18:11</a> 因為過去必須由人類自己去寫，還得試著從真實的程式碼去建立那個抽象模型。所以我覺得，我在演講裡也說過這句話。我覺得我們正進入軟體測試與驗證的黃金時代。所以我覺得很多我們一直很想做的超酷測試與 QA 工具，以前總是覺得把功能推出上線比較重要。對。現在你可以做那些事了。而且其實我想補充的另一件事，我最近也有在推特上發過，就是我一直都是個程式語言狂熱者。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1127s" target="_blank" rel="noopener noreferrer">18:47</a> 我不覺得自己是什麼深度專家，但我想長久以來，我們一直有個說法，我忘了是誰發明的詞 但過去有所謂的「怪異稅」，就是當你有一個太過怪異的程式語言時，大家就不會去採用它。對，沒錯。因為語法會很難理解、很難寫、很難推理。現在，因為不是人類在寫了，Agent 讓這件事變得非常便宜。我覺得我們將會看到新程式語言的大爆發，而且會非常有趣，像是 Anomaly 那群人正在做的 Blood。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1162s" target="_blank" rel="noopener noreferrer">19:22</a> Blood，對吧？所以我很期待看到那個生態系會如何演變，說不定一年後我們寫的程式碼，就會是用某種客製化語言寫的。對啊。我是說，我們昨天才聊過這個，就這點來說，我以前一直有在關注 Elm 這個前端程式框架，但我從來沒採用過它，因為語法實在太怪了。同樣的，就連 Effect 也是，大家都在談 Effect，我有看過文件，但當我瀏覽文件的時候，我就覺得，我一直沒辦法領悟，但現在我只要問 Agent 就好了，而且像 Effect 這樣的東西，天生就是為了正確性與特定錯誤處理方式而設計的。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1201s" target="_blank" rel="noopener noreferrer">20:01</a> 所以 AI 有點像是被迫要寫出更好的程式碼。所以我很樂見其成。對，我覺得特別是 Effect 讓我從一個原本還在懷疑「AI 優先」的 Agent 或語言是不是真的存在的人，轉變成覺得：喔，語法根本不重要。只要有適當的範例、程式碼庫或文件，Agent 就能把語法學得很好。</p>
+<h2 id="sec-12">章節 12：AI-first 程式語言會帶來什麼？（20:19）</h2>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1219s" target="_blank" rel="noopener noreferrer">20:19</a> 你覺得一個 AI 優先的語言，會帶來什麼我們現在還沒有的東西？因為我覺得這是很多人都會好奇的問題。對，我覺得這有好幾種不同的做法。其中一個學派，我覺得有像是 Victor Taelin 和 HOC 團隊做的 Bend 或 Bend two 這類語言。他們的願景是，你可以定義這些定律，對吧，你的程式碼必須永遠、始終滿足這些定律為真 而且不像 Lean 或 TLA+ 這類其他的驗證語言，你的原始碼語言跟證明使用的是同一種語言</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1256s" target="_blank" rel="noopener noreferrer">20:56</a> 因此就不會有規格與實作飄移的風險，然後在理論上 如果你正確地建構出這些定律，同樣在理論上，你的 Agent 其實就可以直接自動補全，也就是直接把程式碼寫完，對吧？把貓頭鷹剩下的部分畫完，因為只要定律和規格是正確的，它在理論上真的就能把你想要的東西完整建構出來。所以這是一個學派。我覺得這是一個相當高階的語言。我覺得還有另一個學派，有些人甚至說過一些非常瘋狂的話，像是：為什麼你還需要程式語言？</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1291s" target="_blank" rel="noopener noreferrer">21:31</a> 為什麼不直接讓 Agent 輸出像 exe 那樣的二進位檔，直接產生一個可執行檔就好了？我覺得也許那有點，至少以現在來說，我覺得那有點太天馬行空了。我覺得用原始碼語言來表達程式碼還是有很多好處。完全同意。而且有些東西是有限制條件的。有些針對你想解決的問題所特有的東西，你可以透過型別系統之類的東西來表達，比如不變量。所以，嗯，我不知道這算不算一個好答案，但我覺得有很多種方式可以切入這件事。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1326s" target="_blank" rel="noopener noreferrer">22:06</a> 而且看到這方面的發展會非常令人興奮，比如我非常感興趣的另一個語言是 OxCaml，它是 Jane Street 版本的 OCaml 他們也開始在 OxCaml 裡研究形式化驗證，概念上跟 Bend 有點像，大家在想說要怎麼做到 如果證明就在型別裡面呢，對吧？然後你就可以表達某些特性，比如說這個函式永遠是全函式（total）也就是函數式程式設計裡所說的，每個輸入都有對應的輸出，我覺得現在當一個程式語言書呆子真是太棒了。</p>
+<h2 id="sec-13">章節 13：把 React 當成語言，以及自寫相依性（22:35）</h2>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1356s" target="_blank" rel="noopener noreferrer">22:36</a> 是啊。這可能有點離題了，但以前我在 React 團隊的時候，我們常聊到，React 其實是一個偽裝成 UI 函式庫的程式語言。對，沒錯。所以我覺得這之間有很多共通點，因為很多時候你會試圖表達系統中某些必須在任何時候都成立的性質。而且你通常是在現有程式語言或框架的限制之內去做這件事。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1387s" target="_blank" rel="noopener noreferrer">23:07</a> 但另一方面，你也可以做到非常客製化 為你做的每一個軟體定義一個專屬的客製化語言，讓你能隨時精準地描述你的意圖。但當然這是有取捨的，因為現在你必須多維護另一個語言。不過再說一次，因為 Agent 讓寫程式碼的成本變得這麼低。我覺得那個 ROI 計算將會非常不同。沒錯。我覺得會有更多公司、更多團隊開始自己打造軟體，而且依賴套件的重要性應該會開始降低，因為你可以直接自己寫，對吧？</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1420s" target="_blank" rel="noopener noreferrer">23:40</a> 而且它會很棒、完美契合你的使用情境，Agent 也會一直幫你更新維護，對吧？對，我們一直常聽到這種說法，特別是在 P。這東西進展的速度快到很搞笑，因為大概四個月前，我覺得大家還會說這現在大概只是白日夢吧。你看到 Effect 4 出來做到零依賴，而現在這裡供應鏈攻擊層出不窮。所以很顯然，如果寫程式碼很便宜，那何樂而不為呢，對吧？對啊。特別是如果它能透過形式化驗證來把關，這樣在我們重新打造的這些東西裡，Bug 或安全漏洞就不會偷偷溜進去了。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1459s" target="_blank" rel="noopener noreferrer">24:19</a> 所以對，這真的很有趣，我知道外面有幾家新創公司，我一時想不起它們的名字 但他們也在研究類似的東西，同樣是從程式語言和編譯器社群吸取了很多經驗，像是：如果你可以用 C 或其他語言寫應用程式 然後自動把它編譯成 Lean 證明呢？對，這樣就消除了那個飄移的問題。我想好像是 Anthropic 還是 OpenAI，我記不得是哪家了，他們最近也做了一個專案</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1491s" target="_blank" rel="noopener noreferrer">24:51</a> 他們在裡面做了一些形式化驗證，針對的是，其實我記不太清楚了，不是機器指令 而是在比原始碼語言低得多的一個層級，他們用另一種驗證語言 Rocq 產生了證明。好，所以這個形式化驗證其實比較偏在位元組碼、機器碼那個層級，而不是原始碼層級，這也是一個非常有趣的切入點 因為通常形式化驗證最大的問題在於，每一行真正的程式碼，都需要多出好幾倍行數的程式碼來進行形式化驗證。</p>
+<h2 id="sec-14">章節 14：沒有無限 Token 預算時會有什麼改變？（25:27）</h2>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1527s" target="_blank" rel="noopener noreferrer">25:27</a> 對，沒錯。我知道很多人會說：好啦，你在實驗室工作，你有無限的 token 額度可以花。你剛剛有稍微提到這點，如果你沒有無限的 token 額度，也沒有無限的算力，你的開發流程會怎麼改變？我覺得有趣的地方就在這，我試著談論的很多東西，其實是源自於我意識到自己現在處於 token 很充裕的環境。這點確實沒錯。但我也曾經歷過一段時期，就在我上一份工作和這份新工作之間的空檔。我花了一個月自己寫程式碼，只用普通的 200 美元訂閱方案，這已經算很多了沒錯，但還是非常有限。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1565s" target="_blank" rel="noopener noreferrer">26:05</a> 而且我必須在怎麼使用 token 這件事上發揮創意。我覺得那段經驗其實一直留在我心裡，這也是為什麼我常說要把事情移轉到確定性機制裡。對，沒錯。而且我盡量不說「就砸更多 token 下去」，因為那只是推託之詞。所以我覺得，如果我離開現在的工作，對吧 比如說回去當獨立開發者，唯一會改變的事情就是，我同時平行執行的任務會變少。對，當然。我不覺得我的工作流程會有太大改變。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1597s" target="_blank" rel="noopener noreferrer">26:37</a> 我只是同時執行的事情會少一點。我可能只會同時進行一兩個專案，然後我還是會跑一樣的流程，對吧？是啊，那太棒了。</p>
+<h2 id="sec-15">章節 15：私房推薦與宣傳時間（26:48）</h2>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1609s" target="_blank" rel="noopener noreferrer">26:49</a> 所以在 Syntax 節目結尾，我們喜歡做一個叫做 Sick Picks 的單元，所謂 Sick Pick 就是你現在生活中任何讓你很享受的事物。例如之前 Sarah Bird 博士推薦過日本陶器。但我們也有過 Podcast、電影、廚房小物，各種東西都有。電影、音樂，生活中任何現在帶給你快樂的東西。你在生活中會找什麼東西來獲得快樂？這可能太應景了，或者我也不知道，要看這集什麼時候播出，但我非常期待 GTA 6。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1639s" target="_blank" rel="noopener noreferrer">27:19</a> [笑聲] 所以，我想我蠻慶幸我和我先生有一台 PS5 Pro。所以我們到時候會整個沉浸在 GTA 6 裡。除此之外，我想推薦一下，我想推薦什麼呢？我不太確定，其實是 Crocs。我有一些很不錯的，不確定你們看不看得到。喔，對。我超愛 Crocs。酷。我上台前有發推文說，我要穿 Crocs 搭出 Alexander Wang 的風格。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1670s" target="_blank" rel="noopener noreferrer">27:50</a> [笑聲] 所以，對啊。我超愛這雙鞋。它們非常有趣。你知道，你可以客製化它們。小朋友超愛它們。小朋友超愛它們。沒錯，會讓你很受小朋友歡迎。對啊，每次你跟姪女、姪子或外甥相處的時候。我有幾雙像是山寨版的 Nike……好吧它們是山寨的，但本質上就是 Nike Crocs。它們最棒了，因為穿起來軟綿綿的又輕盈。對，你可以客製化它。你可以展現自我風格。我們有想過要做 Syntax 的小鞋扣。喔，對，一定要做的。我們正在做了。好，我們就來做吧。寄一些給我。寄一些給我。對啊。喔，對啊。當然。超讚。</p>
+<p><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE&amp;t=1700s" target="_blank" rel="noopener noreferrer">28:20</a> 那麼，非常感謝你抽出時間。大家，去 Twitter 上看看 Lauren，Poteto。我們會附上她的連結，把她所有的相關資料都放上去。你的演講太棒了，我迫不及待想看你接下來會做什麼。謝謝。是啊，真的很好玩。謝謝邀請我來。太好了。謝謝。對。</p>
+</article></main>
+<footer>
+<p>本頁為非官方繁體中文翻譯，採台灣用語，由 AI 模型翻譯與核對，未經人工校稿；原影片版權屬 Syntax。</p>
+</footer>
+</div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="圖片放大檢視"><button type="button" aria-label="關閉放大檢視">關閉（Esc）</button></div>
+<script>
+(function(){
+  var box=document.getElementById('lightbox'), big=box.querySelector('img')||box.appendChild(document.createElement('img')), btn=box.querySelector('button'), last=null;
+  function open(img){last=img;big.src=img.currentSrc||img.src;big.alt=img.alt;box.classList.add('is-open');btn.focus();}
+  function close(){box.classList.remove('is-open');big.removeAttribute('src');if(last){last.focus();}}
+  document.querySelectorAll('figure img').forEach(function(img){
+    img.addEventListener('click',function(){open(img);});
+    img.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(img);}});
+  });
+  box.addEventListener('click',function(e){if(e.target===box||e.target===btn){close();}});
+  document.addEventListener('keydown',function(e){
+    if(!box.classList.contains('is-open'))return;
+    if(e.key==='Escape'){close();}
+    if(e.key==='Tab'){e.preventDefault();btn.focus();}
+  });
+})();
+</script>
+<script data-polish>
+(function () {
+  "use strict";
+
+  /* title / note / risk / layer 沿用前一版；before / after 只整理導讀正文已有的觀念 */
+  var ITEMS = [
+    { n: 1, cat: "env", label: "環境硬化", title: "把重複糾正變成型別或 Lint 規則", layer: "Harness", note: "遇到 Agent 犯同樣的錯，不再只貼進 AGENTS.md，而是寫成確定性擋板與可讀的錯誤訊息。", risk: "低（高投報，最先落地）",
+      before: "把糾正留在聊天視窗，或再貼一次 AGENTS.md。",
+      after: "寫成型別或 Lint 規則，報錯時直接講清楚原因。" },
+    { n: 2, cat: "env", label: "環境硬化", title: "目錄結構與檔名即脈絡（如 .hot）", layer: "Context", note: "用檔名與目錄邊界搭配 Lint 強制限制（例如 .hot 禁止配置記憶體），讓規則變物理限制。", risk: "低（須配套 Lint 才有效）",
+      before: "只靠文字提醒 Agent「這裡是效能熱點」。",
+      after: "檔名標上 .hot，由 Lint 禁止在裡面配置記憶體。" },
+    { n: 3, cat: "env", label: "環境硬化", title: "保護驗證迴圈本身（獨立 owner）", layer: "治理", note: "Agent 若能同時改 code、改測試與改 lint 再合併，檢查就不算信任邊界。", risk: "高（正式環境必設）",
+      before: "同一個 Agent 改 code、改測試、改 lint，再自己合併。",
+      after: "檢查設獨立 owner；auth、金流、IaC、CI 檔強制真人審查。" },
+    { n: 4, cat: "ctx", label: "脈絡潔淨", title: "限制無意義的 Markdown 廢檔", layer: "Context", note: "講者認為此問題大致未解；rules 與 skills 建議搭配小型 evals 驗證效果。", risk: "低（避免脈絡稀釋）",
+      before: "放任 Agent 亂生文件，rules／skills 寫完就當有效。",
+      after: "rules／skills 配小型 evals 檢查；亂生文件本身還沒有完整解法。" },
+    { n: 5, cat: "ctx", label: "脈絡潔淨", title: "刪註解前先搬移安全與外部假設", layer: "Context", note: "保留含外部原因 URL 的註解；威脅假設優先改寫成負向測試或 ADR，最後才清冗餘註解。", risk: "中（誤刪會遺失決策理由）",
+      before: "決定禁用註解，就一次全部清光。",
+      after: "威脅假設先搬進負向測試或 ADR，附外部原因 URL 的註解留著。" },
+    { n: 6, cat: "ctx", label: "脈絡潔淨", title: "認清「Code Is Memory」的邊界", layer: "Context", note: "型別強的 repo 能傳遞慣例；但舊系統型別弱時，Agent 學到的是壞慣例。", risk: "中（商業為什麼未必在程式裡）",
+      before: "以為 Agent 讀完整個 repo，就會學到正確慣例。",
+      after: "先補強型別與架構邊界；商業決策的理由另外留紀錄。" },
+    { n: 7, cat: "ver", label: "驗證防線", title: "區分 Side Project 與正式環境 CI", layer: "驗證迴圈", note: "無 CI 自跑檢查只適合個人實驗；正式主分支仍須在不可竄改環境重跑檢查。", risk: "高（避免帶病合併）",
+      before: "把業餘專案「無 CI、自跑檢查就合併」照搬到正式團隊。",
+      after: "正式主分支另跑 CI，在 Agent 改不到的環境重新檢查。" },
+    { n: 8, cat: "ver", label: "驗證防線", title: "形式化驗證只用在穩定且高風險核心", layer: "驗證迴圈", note: "TLA+ 測併發、Lean 證演算法；太早導入像幫未定型的東西灌水泥，且仍須人審 spec。", risk: "中（spec 錯就證明錯的規格）",
+      before: "產品還沒定型就導入，驗證通過便放心。",
+      after: "只驗穩定且高風險的核心，而且團隊裡要有人能審 spec。" },
+    { n: 9, cat: "scale", label: "資源取捨", title: "算總帳：Token 之外還有 CI 與 VM 成本", layer: "Harness", note: "平行跑大量 Cloud Agents 時，要同步控管 CI 佇列、VM 成本與人類審查塞車。", risk: "中（預算與維運門檻）",
+      before: "只看 Token 花費，先把平行 Agent 開滿。",
+      after: "確認 CI 佇列、VM 費用與人工審查撐得住，再增加平行數。" },
+    { n: 10, cat: "scale", label: "資源取捨", title: "自寫相依性前先做安全與維護審查", layer: "治理", note: "加密、認證與複雜 parser 不自寫；自寫元件失去 CVE 通報，需補 SAST 與 fuzzing。", risk: "高（修補責任全歸自己）",
+      before: "想避開上游投毒，連加密、認證都自己寫。",
+      after: "加密、認證、複雜 parser 不自寫；其他自寫元件補 SAST 與 fuzzing。" }
+  ];
+
+  var CATS = [
+    { id: "all", text: "全部" },
+    { id: "env", text: "環境硬化" },
+    { id: "ctx", text: "脈絡潔淨" },
+    { id: "ver", text: "驗證防線" },
+    { id: "scale", text: "資源取捨" }
+  ];
+  var RISKS = [
+    { id: "all", text: "全部" },
+    { id: "high", text: "高風險" },
+    { id: "mid", text: "中風險" },
+    { id: "low", text: "低風險" }
+  ];
+  var RISK_TEXT = { high: "高風險", mid: "中風險", low: "低風險" };
+
+  var LEVELS = [
+    { max: 0, name: "還沒設防", text: "現在全靠人眼盯，先挑一個 AI 重犯超過兩次的錯，寫成 Lint 規則。" },
+    { max: 3, name: "剛起步", text: "擋得住幾種錯，其餘還是得靠人抓；下一步優先補高風險項目。" },
+    { max: 7, name: "有基本防線", text: "不少錯有機會先被機器攔下，接著確認檢查本身不會被 Agent 改掉。" },
+    { max: 10, name: "防線大致完整", text: "接下來顧維護，定期看誤報、CI 排隊時間和人工審查的負擔。" }
+  ];
+
+  var STORE_KEY = "poteto_2026_slop_defense_checked";
+  var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var revealEls = [];
+  var requestSync = function () {};
+
+  function make(tag, cls, text) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  /* 只看開頭那個字：「低（高投報…）」不能被當成高風險 */
+  function riskTier(r) {
+    if (r.indexOf("高") === 0) return "high";
+    if (r.indexOf("中") === 0) return "mid";
+    return "low";
+  }
+
+  function loadChecked() {
+    var out = {};
+    try {
+      var raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+      if (raw && typeof raw === "object") {
+        ITEMS.forEach(function (h) { if (raw[h.n] === true) out[h.n] = true; });
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  /* ---------- 捲動顯影 ---------- */
+  function revealAll() {
+    revealEls.forEach(function (el) { el.classList.add("is-revealed"); });
+  }
+  function revealVisible() {
+    var limit = window.innerHeight * 1.08;
+    revealEls.forEach(function (el) {
+      if (!el.classList.contains("is-revealed") && el.getBoundingClientRect().top < limit) {
+        el.classList.add("is-revealed");
+      }
+    });
+  }
+  function setupReveal() {
+    if (reduceMotion) return;
+    /* 兜底計時器先排好，才加上會隱藏內容的 class */
+    setTimeout(revealAll, 120);
+    setTimeout(revealAll, 900);
+    window.addEventListener("hashchange", revealAll);
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest("a[href^='#']")) revealAll();
+    });
+    revealEls = [].slice.call(document.querySelectorAll(
+      "#main > article > h2, #main > article > section, #main > article > figure, #main > article > .table-scroll"
+    ));
+    revealEls.forEach(function (el) { el.classList.add("dg-reveal"); });
+    revealVisible();
+  }
+
+  /* ---------- 閱讀時間 ---------- */
+  function setupReadtime() {
+    var byline = document.querySelector(".byline");
+    var main = document.getElementById("main");
+    if (!byline || !main || document.querySelector(".dg-readtime")) return;
+    var chars = (main.textContent || "").replace(/\s+/g, "").length;
+    var mins = Math.max(3, Math.round(chars / 420));
+    byline.appendChild(document.createTextNode(" "));
+    byline.appendChild(make("span", "dg-readtime", "閱讀約 " + mins + " 分鐘"));
+  }
+
+  /* ---------- 快速跳轉列 ---------- */
+  function setupFab() {
+    var fab = make("nav");
+    fab.id = "dg-fab";
+    fab.setAttribute("aria-label", "頁面快速跳轉");
+    function jump(el) {
+      revealAll();
+      if (el) el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    }
+    function add(label, fn) {
+      var b = make("button", "", label);
+      b.type = "button";
+      b.addEventListener("click", fn);
+      fab.appendChild(b);
+    }
+    add("防slop表", function () { jump(document.getElementById("habit-explorer")); });
+    add("結論", function () {
+      var hs = document.querySelectorAll("#main h2");
+      for (var i = 0; i < hs.length; i++) {
+        if (hs[i].textContent.indexOf("結論") !== -1) { jump(hs[i]); break; }
+      }
+    });
+    add("頂部", function () {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    });
+    document.body.appendChild(fab);
+    return fab;
+  }
+
+  /* ---------- 進度條、scroll spy、跳轉列顯示時機 ---------- */
+  function setupScroll(fab) {
+    var bar = make("div");
+    bar.id = "dg-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+
+    var targets = [].slice.call(document.querySelectorAll("nav.toc a[href^='#']")).map(function (a) {
+      var id = a.getAttribute("href").slice(1);
+      try { id = decodeURIComponent(id); } catch (e) {}
+      return { a: a, el: id ? document.getElementById(id) : null };
+    }).filter(function (t) { return t.el; });
+
+    var active = null;
+    var lastY = window.pageYOffset || 0;
+    var ticking = false;
+
+    function setActive(next) {
+      if (next === active) return;
+      if (active) {
+        active.a.classList.remove("is-active");
+        active.a.removeAttribute("aria-current");
+      }
+      active = next;
+      active.a.classList.add("is-active");
+      active.a.setAttribute("aria-current", "true");
+      /* 只動導覽列自己的水平捲軸，不碰頁面垂直位置 */
+      var list = active.a.closest("ul");
+      if (list && list.scrollWidth > list.clientWidth) {
+        var ar = active.a.getBoundingClientRect();
+        var lr = list.getBoundingClientRect();
+        list.scrollLeft += ar.left - lr.left - (lr.width - ar.width) / 2;
+      }
+    }
+
+    function sync() {
+      ticking = false;
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      var atEnd = y >= max - 2;
+      bar.style.transform = "scaleX(" + Math.min(1, Math.max(0, y / max)).toFixed(4) + ")";
+
+      if (targets.length) {
+        var next = targets[0];
+        targets.forEach(function (t) {
+          if (t.el.getBoundingClientRect().top <= 120) next = t;
+        });
+        if (atEnd && y > 0) next = targets[targets.length - 1];
+        setActive(next);
+      }
+
+      /* 往下讀時收起，往上捲或到頁尾才出現；寬螢幕的側邊有空間，由 CSS 維持顯示 */
+      fab.classList.toggle("is-top", y < 300);
+      if (atEnd || y < lastY - 4 || fab.contains(document.activeElement)) {
+        fab.classList.remove("is-away");
+      } else if (y > lastY + 4) {
+        fab.classList.add("is-away");
+      }
+      lastY = y;
+      revealVisible();
+    }
+
+    requestSync = function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(sync);
+    };
+    window.addEventListener("scroll", requestSync, { passive: true });
+    window.addEventListener("resize", requestSync);
+    window.addEventListener("load", requestSync);
+    sync();
+  }
+
+  /* ---------- 互動檢核器 ---------- */
+  function findHost() {
+    var host = document.getElementById("habit-explorer");
+    if (host) return host;
+    var hs = document.querySelectorAll("h2");
+    for (var i = 0; i < hs.length; i++) {
+      var text = hs[i].textContent;
+      if (text.indexOf("防 slop 檢核器") !== -1 || text.indexOf("互動檢核") !== -1) {
+        var anchor = hs[i].nextElementSibling;
+        if (!anchor || anchor.tagName === "H2") anchor = hs[i];
+        host = make("div");
+        host.id = "habit-explorer";
+        anchor.parentNode.insertBefore(host, anchor.nextSibling);
+        return host;
+      }
+    }
+    return null;
+  }
+
+  function buildCard(h) {
+    var tier = riskTier(h.risk);
+    var card = make("article", "dg-card");
+    var titleId = "dg-card-title-" + h.n;
+    card.setAttribute("aria-labelledby", titleId);
+
+    var top = make("div", "dg-card-top");
+    top.appendChild(make("span", "dg-card-num", (h.n < 10 ? "0" : "") + h.n));
+    top.appendChild(make("span", "dg-card-tag", h.label + " · " + h.layer));
+    top.appendChild(make("span", "dg-risk dg-risk-" + tier, RISK_TEXT[tier]));
+    card.appendChild(top);
+
+    var title = make("h4", "dg-card-title", h.title);
+    title.id = titleId;
+    card.appendChild(title);
+    card.appendChild(make("p", "dg-card-note", h.note));
+
+    var diff = make("dl", "dg-diff");
+    [["before", "舊做法", h.before], ["after", "硬護欄", h.after]].forEach(function (d) {
+      var row = make("div", "dg-diff-" + d[0]);
+      row.appendChild(make("dt", "", d[1]));
+      row.appendChild(make("dd", "", d[2]));
+      diff.appendChild(row);
+    });
+    card.appendChild(diff);
+    card.appendChild(make("p", "dg-card-risk", "風險提醒：" + h.risk));
+
+    var label = make("label", "dg-check");
+    var cb = make("input");
+    cb.type = "checkbox";
+    cb.setAttribute("aria-label", "我已實踐這項護欄：" + h.title);
+    label.appendChild(cb);
+    label.appendChild(make("span", "", "我已實踐這項護欄"));
+    card.appendChild(label);
+
+    return { h: h, tier: tier, card: card, cb: cb };
+  }
+
+  function buildFilter(caption, options, onPick) {
+    var row = make("div", "dg-filter");
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "依" + caption + "篩選");
+    row.appendChild(make("span", "dg-filter-label", caption));
+    var wrap = make("div", "dg-tabs");
+    var buttons = options.map(function (o) {
+      var b = make("button", "dg-tab");
+      b.type = "button";
+      b.appendChild(make("span", "", o.text));
+      var count = make("span", "dg-tab-count");
+      b.appendChild(count);
+      b.addEventListener("click", function () { onPick(o.id); });
+      wrap.appendChild(b);
+      return { id: o.id, btn: b, count: count };
+    });
+    row.appendChild(wrap);
+    return { row: row, buttons: buttons };
+  }
+
+  function mountExplorer() {
+    var host = findHost();
+    if (!host) return;
+    host.textContent = "";
+    host.classList.add("dg-explorer");
+    host.setAttribute("role", "region");
+    host.setAttribute("aria-labelledby", "dg-explorer-title");
+
+    var checked = loadChecked();
+    var cat = "all";
+    var risk = "all";
+
+    var head = make("div", "dg-explorer-head");
+    var title = make("h3", "dg-explorer-title", "10 項 AI 寫碼防 slop 護欄");
+    title.id = "dg-explorer-title";
+    var score = make("p", "dg-explorer-score");
+    score.setAttribute("role", "status");
+    head.appendChild(title);
+    head.appendChild(score);
+
+    var segbar = make("div", "dg-segbar");
+    segbar.setAttribute("aria-hidden", "true");
+    var segs = ITEMS.map(function () {
+      return segbar.appendChild(make("span", "dg-seg"));
+    });
+
+    var diag = make("p", "dg-diagnosis");
+    diag.setAttribute("aria-live", "polite");
+    var diagName = make("strong");
+    var diagText = make("span");
+    diag.appendChild(diagName);
+    diag.appendChild(diagText);
+
+    var catFilter = buildFilter("分類", CATS, function (id) { cat = id; applyFilter(); });
+    var riskFilter = buildFilter("風險", RISKS, function (id) { risk = id; applyFilter(); });
+
+    var bar = make("div", "dg-actions");
+    var shown = make("p", "dg-shown");
+    shown.setAttribute("role", "status");
+    var viewBtn = make("button", "dg-act", "精簡清單");
+    viewBtn.type = "button";
+    viewBtn.setAttribute("aria-pressed", "false");
+    var resetBtn = make("button", "dg-act", "重設勾選");
+    resetBtn.type = "button";
+    bar.appendChild(shown);
+    bar.appendChild(viewBtn);
+    bar.appendChild(resetBtn);
+
+    var grid = make("div", "dg-grid");
+    var cards = ITEMS.map(function (h) {
+      var c = buildCard(h);
+      c.cb.checked = !!checked[h.n];
+      c.cb.addEventListener("change", function () {
+        if (c.cb.checked) checked[h.n] = true;
+        else delete checked[h.n];
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(checked)); } catch (e) {}
+        updateScore();
+      });
+      grid.appendChild(c.card);
+      return c;
+    });
+
+    var empty = make("div", "dg-empty");
+    empty.appendChild(make("p", "", "這個分類裡沒有符合該風險層級的護欄。"));
+    var clearBtn = make("button", "dg-act", "清除篩選");
+    clearBtn.type = "button";
+    clearBtn.addEventListener("click", function () {
+      cat = "all";
+      risk = "all";
+      applyFilter();
+      catFilter.buttons[0].btn.focus();
+    });
+    empty.appendChild(clearBtn);
+
+    /* 進度與診斷一律以全部 10 項計算，不受篩選影響 */
+    function updateScore() {
+      var done = 0;
+      cards.forEach(function (c) {
+        var on = !!checked[c.h.n];
+        if (on) done++;
+        c.card.classList.toggle("is-done", on);
+      });
+      segs.forEach(function (s, i) { s.classList.toggle("is-done", i < done); });
+      score.textContent = "已實踐 " + done + " / " + ITEMS.length + " 項";
+      var level = LEVELS.filter(function (l) { return done <= l.max; })[0];
+      if (diagName.textContent !== level.name) {
+        diagName.textContent = level.name;
+        diagText.textContent = level.text;
+      }
+    }
+
+    function countFor(c, r) {
+      return cards.filter(function (x) {
+        return (c === "all" || x.h.cat === c) && (r === "all" || x.tier === r);
+      }).length;
+    }
+
+    function applyFilter() {
+      cards.forEach(function (c) {
+        c.card.hidden = !((cat === "all" || c.h.cat === cat) && (risk === "all" || c.tier === risk));
+      });
+      catFilter.buttons.forEach(function (b) {
+        b.btn.setAttribute("aria-pressed", b.id === cat ? "true" : "false");
+        b.count.textContent = countFor(b.id, risk);
+      });
+      riskFilter.buttons.forEach(function (b) {
+        b.btn.setAttribute("aria-pressed", b.id === risk ? "true" : "false");
+        b.count.textContent = countFor(cat, b.id);
+      });
+      var n = countFor(cat, risk);
+      shown.textContent = "顯示 " + n + " / " + ITEMS.length + " 項";
+      empty.hidden = n > 0;
+      requestSync();
+    }
+
+    viewBtn.addEventListener("click", function () {
+      var on = grid.classList.toggle("is-list");
+      viewBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      requestSync();
+    });
+    resetBtn.addEventListener("click", function () {
+      checked = {};
+      cards.forEach(function (c) { c.cb.checked = false; });
+      try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+      updateScore();
+    });
+
+    [head, segbar, diag, catFilter.row, riskFilter.row, bar, grid, empty,
+      make("p", "dg-source", "對照內容整理自本文，部分屬本文評估，不全是講者主張。勾選只存在這台裝置的瀏覽器。")
+    ].forEach(function (el) { host.appendChild(el); });
+
+    updateScore();
+    applyFilter();
+  }
+
+  function init() {
+    setupReveal();
+    setupReadtime();
+    mountExplorer();
+    setupScroll(setupFab());
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+</body>
+</html>
